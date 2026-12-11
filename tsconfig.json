@@ -5,5 +5,5 @@
 		"sourceMap": true,
 		"strict": true
 	},
-	"include": ["src", "vite.config.ts", "playwright.config.ts", "tests"]
+	"include": ["src", "cloudflare.config.ts", "vite.config.ts", "playwright.config.ts", "tests"]
 }

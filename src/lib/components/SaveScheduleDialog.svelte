@@ -122,9 +122,10 @@
 						</div>
 						<div class="detail-item">
 							<span class="detail-label">{t('savedSchedules.courses')}</span>
-							<span class="detail-value"
-								>{selectedCourses.length} {t('savedSchedules.coursesSelected')}</span
-							>
+							<span class="detail-value">
+								{selectedCourses.length}
+								{t('savedSchedules.coursesSelected')}
+							</span>
 						</div>
 						<div class="detail-item">
 							<span class="detail-label">{t('courseSelector.schedule')}</span>

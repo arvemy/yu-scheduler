@@ -10,6 +10,7 @@ const svelteConfig = (await loadConfig('./', { traverse: false }))?.config;
 export default ts.config(
 	{
 		ignores: [
+			'.cloudflare/',
 			'.svelte-kit/',
 			'.wrangler/',
 			'build/',

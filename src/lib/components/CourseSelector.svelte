@@ -896,9 +896,10 @@
 										</span>
 										<span class="result-meta">
 											{#if courseMeta[result.course]?.akts != null}
-												<span class="result-akts"
-													>{courseMeta[result.course].akts} {t('courseSelector.aktsLabel')}</span
-												>
+												<span class="result-akts">
+													{courseMeta[result.course].akts}
+													{t('courseSelector.aktsLabel')}
+												</span>
 											{/if}
 											<span class="result-group">{result.group}</span>
 										</span>
@@ -1008,8 +1009,9 @@
 								<div class="selected-header">
 									<h2 class="section-label">
 										{t('courseSelector.selectedCourses')} ({selectedCourses.length}){#if aktsLabel}
-											· <span class="akts-total" title={aktsLabel.title}>{aktsLabel.text}</span
-											>{/if}
+											· <span class="akts-total" title={aktsLabel.title}>
+												{aktsLabel.text}
+											</span>{/if}
 									</h2>
 									<Tooltip.Root>
 										<Tooltip.Trigger
@@ -1050,14 +1052,14 @@
 												</span>
 												<span class="chip-label">{course}</span>
 												{#if courseTitle(course)}
-													<span class="chip-title" title={courseTitle(course)}
-														>{courseTitle(course)}</span
-													>
+													<span class="chip-title" title={courseTitle(course)}>
+														{courseTitle(course)}
+													</span>
 												{/if}
 												{#if courseMeta[course]?.akts != null}
-													<span class="chip-akts" title={t('courseSelector.aktsLabel')}
-														>{courseMeta[course].akts}</span
-													>
+													<span class="chip-akts" title={t('courseSelector.aktsLabel')}>
+														{courseMeta[course].akts}
+													</span>
 												{/if}
 
 												{#if hasMultipleSections}

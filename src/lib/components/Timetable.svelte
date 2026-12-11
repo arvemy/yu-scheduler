@@ -426,16 +426,17 @@
 														<span class="classroom" aria-hidden="true">{g.classrooms[0]}</span>
 													{/if}
 													{#if isGrouped}
-														<span class="section-count" aria-hidden="true"
-															>{g.count} {t('timetable.sectionOptions', { count: g.count })}</span
-														>
+														<span class="section-count" aria-hidden="true">
+															{g.count}
+															{t('timetable.sectionOptions', { count: g.count })}
+														</span>
 													{/if}
 													{#if isGrouped && expanded}
 														<div class="expanded-sections" aria-hidden="true">
 															{#each g.items as s, i (`${g.key}-${i}`)}
-																<span class="section-detail"
-																	>{s.section} - {s.Classroom || '-'}</span
-																>
+																<span class="section-detail">
+																	{s.section} - {s.Classroom || '-'}
+																</span>
 															{/each}
 														</div>
 													{/if}
