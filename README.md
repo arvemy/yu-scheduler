@@ -45,10 +45,10 @@ uv run yu-data export-catalog --academic-year 2026-2027   # -> ../static/data/ca
 
 ### Prerequisites
 
-This project uses [pnpm](https://pnpm.io/) as its package manager and Node.js (>= 22.17). The pinned pnpm version is declared in `package.json` (`packageManager`), so [Corepack](https://nodejs.org/api/corepack.html) can provision it automatically:
+Use Node.js 26 (26.12.0 or later) and [pnpm 12](https://pnpm.io/). CI reads the Node.js version from `.node-version`, and `package.json` pins the exact pnpm version. To install pnpm with npm:
 
 ```bash
-corepack enable
+npm install --global pnpm@12
 ```
 
 Otherwise, install pnpm by following the [official instructions](https://pnpm.io/installation).
@@ -110,13 +110,12 @@ To create a production build:
 pnpm build
 ```
 
-The output is written to `.svelte-kit/cloudflare` — both the `main` worker entry and the `assets` directory referenced by `wrangler.jsonc`.
+The Cloudflare adapter writes the Worker and static assets to `.cloudflare/output/v1`.
 
 To preview the production build locally:
 
 ```bash
-pnpm preview              # Vite preview server
-pnpm exec wrangler dev    # run the build on the Workers runtime (workerd)
+pnpm preview              # preview the build on the Workers runtime (workerd)
 ```
 
 ## Project Structure
@@ -134,12 +133,15 @@ pnpm exec wrangler dev    # run the build on the Workers runtime (workerd)
 
 ## Deployment
 
-The app is built with `@sveltejs/adapter-cloudflare` and deploys to [Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/) (with static assets). Worker settings live in `wrangler.jsonc` (`main`, `assets`, `routes`, `compatibility_date`, `compatibility_flags`, `observability`). Static-asset caching headers are defined in the project-root `_headers` file; the adapter copies it into the build output and also auto-generates immutable caching headers for `/_app/immutable/*`.
+The app is built with `@sveltejs/adapter-cloudflare` and deploys to [Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/) with static assets. Worker routes, runtime settings, and the `ASSETS` binding live in `cloudflare.config.ts`. The adapter copies the project-root `_headers` file into the build output and adds immutable caching headers for `/_app/immutable/*`.
 
-Build and deploy from your machine (or CI):
+Authenticate with `pnpm exec cf auth login` or set `CLOUDFLARE_API_TOKEN` in CI. Then build and deploy:
 
 ```bash
-pnpm run deploy           # runs `vite build && wrangler deploy`
+pnpm run deploy          # builds and deploys the Cloudflare output
+pnpm run deploy --dry-run # builds and validates the output locally
 ```
+
+For [Cloudflare Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/), set the production deploy command to `pnpm run deploy`.
 
 > Use `pnpm run deploy` (not `pnpm deploy`), since `deploy` is also a built-in pnpm command.

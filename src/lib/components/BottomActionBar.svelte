@@ -57,11 +57,9 @@
 							: t('courseSelector.generateSchedule')}
 					>
 						<Sparkles class="shrink-0" size={16} />
-						<span
-							>{generating
-								? t('courseSelector.generatingShort')
-								: t('courseSelector.generateShort')}</span
-						>
+						<span>
+							{generating ? t('courseSelector.generatingShort') : t('courseSelector.generateShort')}
+						</span>
 					</button>
 				{/if}
 

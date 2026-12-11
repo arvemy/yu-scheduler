@@ -4,10 +4,10 @@ node_modules
 .output
 .vercel
 .netlify
+/.cloudflare
 .wrangler
 .wrangler-dist
 /.svelte-kit
-# Wrangler's bundled worker output (the deploy path is .svelte-kit/cloudflare)
 /dist
 
 # OS
