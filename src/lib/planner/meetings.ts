@@ -59,8 +59,7 @@ export const mergeMeetings = (sessions: readonly SessionData[]): Meeting[] => {
 };
 
 /**
- * Sections of every course, as the engine sees them: a section with any hour
- * missing can't be placed, so it counts as having no set time.
+ * Sections of every course in order. One without any meeting has no set time.
  */
 export const buildSections = (data: Record<string, SessionData[]>): Record<string, Section[]> => {
 	const result: Record<string, Section[]> = {};
@@ -75,9 +74,7 @@ export const buildSections = (data: Record<string, SessionData[]>): Record<strin
 			.map(([id, own]) => ({
 				id,
 				sessions: own,
-				meetings: own.every((s) => s.Day && s['Start Time'] && s['End Time'])
-					? mergeMeetings(own)
-					: []
+				meetings: mergeMeetings(own)
 			}))
 			.sort((a, b) => a.id.localeCompare(b.id, 'en', { numeric: true }));
 	}

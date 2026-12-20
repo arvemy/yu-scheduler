@@ -1,4 +1,5 @@
 import { i18n, t } from '#lib/i18n/index.js';
+import type { AktsTotals } from '#lib/utils/akts.js';
 import type { CourseColor } from '#lib/utils/colors.js';
 import { formatMinutes, formatSection, type Meeting } from './meetings.js';
 
@@ -37,4 +38,11 @@ export const sectionLabel = (id: string): string =>
 export const courseColorStyle = (color: CourseColor | undefined): string => {
 	const name = `--color-course-${color ?? 'blue'}`;
 	return `--accent: var(${name}); --soft: var(${name}-soft); --ink: var(${name}-ink);`;
+};
+
+/** "24 or 25 AKTS" for every possible total, or "24+ AKTS" when some are unknown */
+export const creditsLabel = ({ totals, partial }: AktsTotals): string => {
+	if (partial) return t('planner.akts', { count: `${totals[0]}+` });
+	const shown = totals.length > 3 ? [`${totals[0]}–${totals.at(-1)}`] : totals;
+	return t('planner.akts', { count: shown.join(` ${t('planner.or')} `) });
 };

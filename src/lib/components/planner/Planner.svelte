@@ -3,7 +3,7 @@
 	import { onMount, tick } from 'svelte';
 	import { toast } from 'svelte-sonner';
 	import Notice from '#lib/components/ui/Notice.svelte';
-	import { t } from '#lib/i18n/index.js';
+	import { i18n, t } from '#lib/i18n/index.js';
 	import {
 		ALL_ROWS,
 		DAY_ROWS,
@@ -14,12 +14,13 @@
 	import type { Meeting } from '#lib/planner/meetings.js';
 	import { Planner, scheduleKey } from '#lib/planner/planner.svelte.js';
 	import { fromUnits } from '#lib/planner/units.js';
-	import { DAYS_OF_WEEK, TIME_SLOTS } from '#lib/scheduler/constants.js';
+	import { weekClasses } from '#lib/planner/week.js';
+	import { DAYS_OF_WEEK } from '#lib/scheduler/constants.js';
 	import { timeToMinutes } from '#lib/scheduler/helpers.js';
 	import { STORAGE_KEYS } from '#lib/storage/keys.js';
 	import { getSavedSchedules } from '#lib/storage/savedSchedules.js';
-	import { downloadScheduleAsImage } from '#lib/utils/downloadSchedule.js';
-	import { translateTerm } from '#lib/utils/term.js';
+	import { devWarn } from '#lib/utils/logger.js';
+	import { pngSize, savePng } from '#lib/utils/savePng.js';
 	import CoursePanel from './CoursePanel.svelte';
 	import GridOptions from './GridOptions.svelte';
 	import IssueNotice from './IssueNotice.svelte';
@@ -40,13 +41,7 @@
 	let evenings = $state(false);
 	let weekends = $state(false);
 
-	const meetings = $derived(
-		(planner.schedule?.sections ?? []).flatMap(({ course, section }) =>
-			(planner.sections[course]?.find(({ id }) => id === section)?.meetings ?? []).map(
-				(meeting) => ({ course, meeting })
-			)
-		)
-	);
+	const meetings = $derived(weekClasses(planner.schedule, planner.meta, i18n.locale));
 	const eveningCourse = $derived(
 		meetings.find(({ meeting }) => needsEvening(meeting))?.course ?? null
 	);
@@ -73,55 +68,50 @@
 	);
 
 	let savedVersion = $state(0);
-	const savedKeys = $derived.by(() => {
+	/** The saved copy of the schedule on screen, if there is one */
+	const savedCopy = $derived.by(() => {
 		void savedVersion; // Saved schedules live in localStorage, so read them again on change.
-		return new Set(
-			getSavedSchedules().map(
-				({ term, scheduleData }) => `${term}|${scheduleKey(scheduleData.schedules[0])}`
-			)
+		if (!planner.schedule) return null;
+		const key = scheduleKey(planner.schedule);
+		return (
+			getSavedSchedules().find(
+				({ term, scheduleData }) =>
+					term === planner.term && scheduleKey(scheduleData.schedules[0]) === key
+			) ?? null
 		);
 	});
-	const isSaved = $derived(
-		planner.schedule !== null && savedKeys.has(`${planner.term}|${scheduleKey(planner.schedule)}`)
-	);
 
 	let saveOpen = $state(false);
 	let listOpen = $state(false);
 
-	// The image is still drawn by the previous timetable, mounted only meanwhile.
+	// The image is drawn from a sheet that is only mounted meanwhile.
 	let preparing = $state(false);
-	let capture = $state<HTMLElement | null>(null);
+	let sheet = $state<HTMLElement | null>(null);
+	let ExportSheet = $state.raw<typeof import('./ExportSheet.svelte').default | null>(null);
 	const download = async () => {
 		if (preparing) return;
 		preparing = true;
+		const file = `schedule-${planner.index + 1}.png`;
+		let id: string | number | undefined;
 		try {
-			const { default: Timetable } = await import('#lib/components/Timetable.svelte');
-			CaptureTimetable = Timetable;
+			ExportSheet = (await import('./ExportSheet.svelte')).default;
 			await tick();
-			if (!capture) return;
-			const done = await downloadScheduleAsImage(
-				capture,
-				null,
-				planner.index,
-				() => toast.error(t('errors.failedToDownload')),
-				{
-					footer: {
-						term: planner.term ? translateTerm(planner.term, t) : null,
-						locale: t('locale.code'),
-						labels: { termLabel: t('savedSchedules.term') }
-					}
-				}
-			);
-			if (done) toast.success(t('planner.toolbar.downloaded'));
-		} catch {
-			toast.error(t('errors.failedToDownload'));
+			if (!sheet) return;
+			const description = t('planner.toolbar.imageDetail', { file, ...pngSize(sheet) });
+			id = toast.loading(t('planner.toolbar.preparingImage'), { description });
+			await savePng(sheet, file);
+			toast.success(t('planner.toolbar.downloaded'), { id, description });
+		} catch (err) {
+			devWarn('Failed to download the schedule', err);
+			toast.error(t('planner.toolbar.downloadFailed'), {
+				id,
+				description: t('planner.toolbar.downloadFailedDetail'),
+				action: { label: t('planner.toolbar.retry'), onClick: () => void download() }
+			});
 		} finally {
 			preparing = false;
 		}
 	};
-	let CaptureTimetable = $state.raw<
-		typeof import('#lib/components/Timetable.svelte').default | null
-	>(null);
 
 	// Shown once, the first time some time is blocked.
 	let tipOpen = $state(false);
@@ -159,12 +149,12 @@
 			<ScheduleToolbar
 				index={planner.index}
 				total={planner.schedules.length}
-				saved={isSaved}
+				saved={savedCopy !== null}
 				disabled={!planner.schedule || planner.updating}
 				{preparing}
 				onStep={(by) => planner.step(by)}
 				onDownload={download}
-				onSave={() => (isSaved ? (listOpen = true) : (saveOpen = true))}
+				onSave={() => (savedCopy ? (listOpen = true) : (saveOpen = true))}
 			/>
 
 			{#if planner.status === 'error'}
@@ -249,20 +239,11 @@
 	</main>
 </div>
 
-{#if preparing && CaptureTimetable}
-	<div
-		class="pointer-events-none fixed top-0 left-[-20000px] w-[1200px] bg-surface"
-		bind:this={capture}
-		aria-hidden="true"
-		inert
-	>
-		<CaptureTimetable
-			schedule={planner.schedule}
-			timeSlots={TIME_SLOTS}
-			daysOfWeek={DAYS_OF_WEEK}
-			blockedHours={[]}
-			downloadMode
-		/>
+{#if preparing && ExportSheet}
+	<div class="pointer-events-none fixed top-0 left-[-20000px]" aria-hidden="true" inert>
+		<div bind:this={sheet} class="w-fit">
+			<ExportSheet {planner} title={savedCopy?.name ?? t('planner.toolbar.title')} />
+		</div>
 	</div>
 {/if}
 

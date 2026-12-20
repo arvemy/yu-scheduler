@@ -106,7 +106,6 @@ export const en = {
 			updating: 'Updating schedules…',
 			none: 'No schedule fits',
 			failed: 'Couldn’t build schedules',
-			untimed: 'These courses have no set time.',
 			unavailable: 'Courses will appear here once they load.'
 		},
 		toolbar: {
@@ -117,6 +116,11 @@ export const en = {
 			download: 'Download',
 			preparing: 'Preparing PNG…',
 			downloaded: 'Schedule downloaded',
+			preparingImage: 'Preparing your timetable',
+			imageDetail: '{{file}} · {{width}} × {{height}} px',
+			downloadFailed: 'Couldn’t download the schedule',
+			downloadFailedDetail: 'Your course choices are still here.',
+			retry: 'Retry',
 			save: 'Save',
 			saved: 'Saved'
 		},
@@ -187,6 +191,7 @@ export const en = {
 				'These courses can’t all be taken together in the hours you left open. Free some time or remove a course.',
 			unblockAll: 'Unblock all hours'
 		},
+		university: 'Yaşar University',
 		days: {
 			Monday: 'Mon',
 			Tuesday: 'Tue',

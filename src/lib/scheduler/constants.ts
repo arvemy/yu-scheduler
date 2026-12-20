@@ -51,6 +51,9 @@ export const DAYS_OF_WEEK: string[] = [
 	'Sunday'
 ];
 
+/** Section of a course in a schedule when its sections have no set time and any will do. */
+export const ANY_SECTION = '';
+
 // Scheduling engine limits and batch sizes.
 export const MAX_CONFLICT_PAIRS = 32;
 export const CONFLICT_SAMPLE_LIMIT = 3;

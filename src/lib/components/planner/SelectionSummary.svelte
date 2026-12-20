@@ -1,26 +1,19 @@
 <script lang="ts">
 	import { Check, LoaderCircle, TriangleAlert } from '@lucide/svelte';
 	import { t } from '#lib/i18n/index.js';
+	import { creditsLabel } from '#lib/planner/labels.js';
 	import type { Planner } from '#lib/planner/planner.svelte.js';
 	import { translateTerm } from '#lib/utils/term.js';
 
 	let { planner }: { planner: Planner } = $props();
 
-	const total = $derived.by(() => {
-		const { totals, partial } = planner.akts;
-		if (partial) return t('planner.akts', { count: `${totals[0]}+` });
-		const shown = totals.length > 3 ? [`${totals[0]}–${totals.at(-1)}`] : totals;
-		return t('planner.akts', { count: shown.join(` ${t('planner.or')} `) });
-	});
+	const total = $derived(creditsLabel(planner.akts));
 
 	const result = $derived.by(() => {
 		if (planner.updating) return { tone: 'updating', text: t('planner.summary.updating') };
 		if (planner.failed) return { tone: 'conflict', text: t('planner.summary.failed') };
 		if (planner.issue) return { tone: 'conflict', text: t('planner.summary.none') };
-		const count = planner.schedules.length;
-		return count > 0
-			? { tone: 'ready', text: t('planner.summary.fit', { count }) }
-			: { tone: 'untimed', text: t('planner.summary.untimed') };
+		return { tone: 'ready', text: t('planner.summary.fit', { count: planner.schedules.length }) };
 	});
 
 	const emptyText = $derived(
@@ -48,7 +41,7 @@
 				'flex items-center gap-2 font-medium tracking-snug',
 				result.tone === 'ready' && 'text-success',
 				result.tone === 'conflict' && 'text-danger',
-				(result.tone === 'updating' || result.tone === 'untimed') && 'text-ink-muted'
+				result.tone === 'updating' && 'text-ink-muted'
 			]}
 			role="status"
 		>

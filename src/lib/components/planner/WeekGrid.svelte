@@ -10,7 +10,7 @@
 		type Meeting
 	} from '#lib/planner/meetings.js';
 	import type { Planner } from '#lib/planner/planner.svelte.js';
-	import { courseTitle } from '#lib/planner/titles.js';
+	import { placeBlock, weekClasses } from '#lib/planner/week.js';
 	import { DAYS_OF_WEEK, TIME_SLOTS } from '#lib/scheduler/constants.js';
 	import type { BlockedHour } from '#lib/types/index.js';
 	import ClassBlock from './ClassBlock.svelte';
@@ -43,36 +43,13 @@
 	const shownSlots = $derived(TIME_SLOTS.slice(0, rows));
 	const dense = $derived(days > 5 || rows > 10);
 
-	/** Place a block from `top` over `span` rows, inset from the grid lines. */
 	const place = (day: number, top: number, span: number, columns = 1): string =>
-		`left: calc(72px + (100% - 72px) * ${day / days} + 4px);` +
-		`top: calc(${(top / rows) * 100}% + 3px);` +
-		`width: calc((100% - 72px) * ${columns / days} - 9px);` +
-		`height: calc(${(span / rows) * 100}% - 7px);`;
+		placeBlock({ days, rows }, { day, top, span, columns });
 
 	const inView = ({ day, top }: { day: number; top: number }) =>
 		day >= 0 && day < days && top < rows;
 
-	const classes = $derived(
-		(planner.schedule?.sections ?? []).flatMap(({ course, section }) => {
-			const meetings = planner.sections[course]?.find(({ id }) => id === section)?.meetings ?? [];
-			const meta = planner.meta[course];
-			return meetings
-				.map((meeting) => ({
-					key: `${course}|${meeting.day}|${meeting.start}`,
-					course,
-					section,
-					title: courseTitle(meta, i18n.locale),
-					akts: meta?.akts ?? null,
-					obsUrl: meta?.obs?.[i18n.locale] ?? meta?.obs?.en ?? meta?.obs?.tr,
-					meeting,
-					meetings,
-					day: DAYS_OF_WEEK.indexOf(meeting.day),
-					...meetingRows(meeting)
-				}))
-				.filter(inView);
-		})
-	);
+	const classes = $derived(weekClasses(planner.schedule, planner.meta, i18n.locale).filter(inView));
 
 	const areas = $derived.by(() => {
 		const markedKeys = new Set(markedAs === 'conflict' ? marked.flatMap(slotsOf).map(slotKey) : []);

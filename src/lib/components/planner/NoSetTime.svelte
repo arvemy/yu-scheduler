@@ -5,7 +5,14 @@
 	import type { Planner } from '#lib/planner/planner.svelte.js';
 	import { courseTitle } from '#lib/planner/titles.js';
 
-	let { planner }: { planner: Planner } = $props();
+	let {
+		planner,
+		full = false
+	}: {
+		planner: Planner;
+		/** Grow to show every course, instead of scrolling a long list */
+		full?: boolean;
+	} = $props();
 </script>
 
 <div
@@ -15,7 +22,7 @@
 		<Clock size={16} aria-hidden="true" />
 		{t('planner.noSetTime')}
 	</p>
-	<ul class="flex max-h-27 min-w-0 flex-1 flex-wrap gap-1.5 overflow-y-auto">
+	<ul class={['flex min-w-0 flex-1 flex-wrap gap-1.5', !full && 'max-h-27 overflow-y-auto']}>
 		{#each planner.untimed as { course, section } (course)}
 			<li
 				class="flex h-8 min-w-60 flex-1 items-center gap-2.5 rounded-sm border-l-4 border-(--accent) bg-(--soft) px-3 text-(--ink)"
