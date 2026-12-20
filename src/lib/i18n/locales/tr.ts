@@ -27,6 +27,177 @@ export const tr = {
 		blockUnblockDay: 'Tüm günü engellemek veya engeli kaldırmak için tıklayın',
 		clearAll: 'Tüm seçimleri ve engellenmiş saatleri temizle'
 	},
+	planner: {
+		myCourses: 'Derslerim',
+		clearAll: 'Tümünü temizle',
+		cleared: 'Seçim temizlendi',
+		clearedDetail: '{{removed}} kaldırıldı.',
+		courseCount_one: '1 ders',
+		courseCount_other: '{{count}} ders',
+		blockedCount_one: '1 engellenen saat',
+		blockedCount_other: '{{count}} engellenen saat',
+		undo: 'Geri al',
+		akts: '{{count}} AKTS',
+		or: 'veya',
+		noSetTime: 'Saati belirlenmemiş',
+		section: 'Şube {{section}}',
+		sectionShort: 'Ş{{section}}',
+		viewOnObs: 'Dersi OBS’de gör',
+		loading: '{{term}} dersleri yükleniyor…',
+		header: {
+			term: 'Dönem: {{term}}',
+			chooseTerm: 'Dönem seçin',
+			saved: 'Kayıtlı programlar',
+			language: 'Dil: {{language}}',
+			about: 'YU Scheduler hakkında'
+		},
+		program: {
+			label: 'Program: {{program}}',
+			all: 'Tüm programlar',
+			search: 'Program ara',
+			none: 'Eşleşen program yok',
+			associate: 'Ön lisans programları',
+			bachelor: 'Lisans programları',
+			master: 'Yüksek lisans programları'
+		},
+		search: {
+			label: 'Ders kodu veya adıyla ara',
+			results: 'Ders sonuçları',
+			limited: 'İlk {{count}} sonuç gösteriliyor. Listeyi daraltmak için yazmaya devam edin.',
+			emptyTitle: 'Eşleşen ders yok',
+			emptyProgram: '{{program}} içinde “{{query}}” ile eşleşen ders yok.',
+			emptyAll: '{{term}} döneminde “{{query}}” ile eşleşen ders yok.',
+			allPrograms: 'Tüm programlarda ara',
+			added: 'Eklendi'
+		},
+		groups: {
+			title: 'Ders grupları',
+			dialogTitle: '{{group}} dersleri',
+			hint: 'Haftanıza eklemek istediğiniz dersleri seçin.',
+			done: 'Bitti',
+			none: 'Bu programın bu dönem dersi yok.'
+		},
+		list: {
+			label: 'Seçilen dersler',
+			pickOne: 'Birini seç',
+			alternatives: '{{count}} alternatif',
+			reorder: '{{course}} dersini taşı',
+			remove: '{{course}} dersini kaldır',
+			any: 'Tümü',
+			chooseSection: '{{course}}: {{section}}. Şube seçin',
+			sections_one: '{{course}} · 1 şube',
+			sections_other: '{{course}} · {{count}} şube',
+			anySection: 'Tüm şubeler',
+			anySectionDetail: 'En uygun şubeler kullanılır',
+			searchSections: 'Şube veya güne göre ara',
+			noSections: 'Eşleşen şube yok',
+			and: 'VE',
+			or: 'VEYA',
+			andDetail: 'İki ders de alınır.',
+			orDetail: 'Bu derslerden biri alınır.',
+			rule: '{{first}} ile {{second}} arasındaki kural: {{rule}}'
+		},
+		summary: {
+			total: 'Toplam kredi',
+			partial: 'Bazı derslerin kredi bilgisi yok; toplam daha yüksek olabilir.',
+			empty: 'Haftanızı oluşturmak için bir ders ekleyin.',
+			fit_one: '1 program uygun',
+			fit_other: '{{count}} program uygun',
+			updating: 'Programlar güncelleniyor…',
+			none: 'Uygun program yok',
+			failed: 'Programlar oluşturulamadı',
+			untimed: 'Bu derslerin saati belirlenmemiş.',
+			unavailable: 'Dersler yüklenince burada görünecek.'
+		},
+		toolbar: {
+			title: 'Haftalık program',
+			of: '/',
+			previous: 'Önceki program',
+			next: 'Sonraki program',
+			download: 'İndir',
+			preparing: 'Hazırlanıyor…',
+			downloaded: 'Program indirildi',
+			save: 'Kaydet',
+			saved: 'Kaydedildi'
+		},
+		grid: {
+			label: 'Hafta. Engellemek için bir hücre, saat veya gün seçin.',
+			time: 'Saat',
+			slot: '{{day}} {{time}} saatini engelle',
+			column: '{{day}} gününün tamamını engelle',
+			row: 'Her gün {{time}} saatini engelle',
+			blocked: 'Engellendi',
+			block: 'Engelle',
+			unblock: 'Engeli kaldır',
+			overlap: 'Çakışma',
+			hint: 'Engellemek için bir hücre, saat veya gün seçin.',
+			evenings: 'Akşamları göster',
+			weekends: 'Hafta sonunu göster',
+			eveningsFor: 'Akşamlar {{course}} için açık',
+			weekendFor: 'Hafta sonu {{course}} için açık',
+			blockThese: 'Bu saatleri engelle'
+		},
+		tip: {
+			title: 'Saatlerinizi boş tutun',
+			message:
+				'Engellemek için bir hücre seçin veya birkaç hücrenin üzerinden sürükleyin. Gün ya da saat başlığı bütün sütunu veya satırı engeller. Geri almak için yeniden seçin.',
+			action: 'Anladım'
+		},
+		start: {
+			title: 'Derslerinizle başlayın',
+			message: 'Adıyla arayın veya bir ders grubuna göz atın. Ekledikçe programlar burada görünür.'
+		},
+		unavailable: {
+			title: 'Ders kataloğu yüklenemedi',
+			message: 'Bağlantınızı kontrol edip dersleri yeniden yüklemeyi deneyin.',
+			action: 'Dersleri yeniden yükle'
+		},
+		failed: {
+			title: 'Programlar oluşturulamadı',
+			message: 'Bizden kaynaklanan bir sorun oluştu. Dersleriniz yerinde duruyor.',
+			action: 'Yeniden dene'
+		},
+		issue: {
+			remove: '{{course}} dersini kaldır',
+			blockedTitle: 'Bu saatlere uyan program yok',
+			blockedOnly:
+				'{{name}} dersinin tek saati {{times}}. Devam etmek için bu saatlerin engelini kaldırın veya {{course}} dersini çıkarın.',
+			blockedEvery:
+				'{{name}} dersinin bütün şubeleri engellenen saatlere denk geliyor. Gereken en az saatin engelini kaldırın veya {{course}} dersini çıkarın.',
+			unblock: 'Bu saatlerin engelini kaldır',
+			overlapTitle: '{{first}} ve {{second}} çakışıyor',
+			overlapOnly: 'İki ders de {{times}} saatlerinde.',
+			overlapEvery: '{{first}} dersinin bütün şubeleri {{second}} ile çakışıyor.',
+			overlapBlocked: 'Engellemediğiniz saatlerdeki şubeler hep çakışıyor.',
+			takeOne: 'Birini alın veya bir dersi kaldırın.',
+			removeOne: 'Devam etmek için bir dersi kaldırın.',
+			alternatives: 'Alternatif yap',
+			sectionTitle: 'Şube {{section}} artık açık değil',
+			sectionOne:
+				'{{course}} dersinin artık yalnızca {{sections}} şubesi var. Onu kullanın veya dersi kaldırın.',
+			sectionMany:
+				'{{course}} dersinin artık {{sections}} şubeleri var. Tüm şubeleri kullanın veya dersi kaldırın.',
+			sectionCount:
+				'{{course}} dersinin başka {{count}} şubesi var. Tüm şubeleri kullanın veya dersi kaldırın.',
+			anySection: 'Tüm şubeleri kullan',
+			courseTitle: '{{course}} bu dönem açılmıyor',
+			courseMessage: 'Diğer derslerinizin programlarını görmek için bu dersi kaldırın.',
+			generalTitle: 'Uygun program yok',
+			general: 'Bu dersler birlikte alınamıyor. Başka bir şube deneyin veya bir dersi kaldırın.',
+			generalBlocked:
+				'Bu dersler açık bıraktığınız saatlere birlikte sığmıyor. Biraz yer açın veya bir dersi kaldırın.',
+			unblockAll: 'Tüm engelleri kaldır'
+		},
+		days: {
+			Monday: 'Pzt',
+			Tuesday: 'Sal',
+			Wednesday: 'Çar',
+			Thursday: 'Per',
+			Friday: 'Cum',
+			Saturday: 'Cmt',
+			Sunday: 'Paz'
+		}
+	},
 	courseSelector: {
 		search: 'Ders Ara ve Seç',
 		typeToSearch: 'Ders aramak için yazın',

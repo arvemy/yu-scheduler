@@ -17,17 +17,17 @@ describe('translateTerm', () => {
 	const en = makeTranslator('en');
 	const tr = makeTranslator('tr');
 
-	it('formats a year-range + season term (English: season first)', () => {
-		expect(translateTerm('2025-2026 Fall', en)).toBe('Fall 2025-2026');
+	it('formats a year-range + season term (English)', () => {
+		expect(translateTerm('2025-2026 Fall', en)).toBe('Fall 2025–2026');
 	});
 
-	it('formats a year-range + season term (Turkish: year first)', () => {
-		expect(translateTerm('2025-2026 Fall', tr)).toBe('2025-2026 Güz');
+	it('formats a year-range + season term (Turkish)', () => {
+		expect(translateTerm('2025-2026 Fall', tr)).toBe('Güz 2025–2026');
 	});
 
 	it('formats a single-year season term', () => {
 		expect(translateTerm('Spring 2025', en)).toBe('Spring 2025');
-		expect(translateTerm('Spring 2025', tr)).toBe('2025 Bahar');
+		expect(translateTerm('Spring 2025', tr)).toBe('Bahar 2025');
 	});
 
 	it('returns an empty string for empty input', () => {

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { mockCourseApi, seedBrowserState } from './helpers';
+import { addCourse, classBlock, mockCourseApi, seedBrowserState } from './helpers';
 
 test.beforeEach(async ({ page }) => {
 	await seedBrowserState(page);
@@ -20,17 +20,28 @@ test('mobile viewport exposes course and schedule tabs', async ({ page }) => {
 	await expect(page.getByRole('group', { name: 'Schedule' })).toBeVisible();
 });
 
-test('main app content has no detectable axe violations', async ({ page }) => {
-	await page.goto('/');
-	await expect(page.getByRole('heading', { name: 'YU Scheduler' })).toBeVisible();
+for (const { name, width } of [
+	{ name: 'desktop planner', width: 1280 },
+	{ name: 'small screens', width: 390 }
+]) {
+	test(`${name} has no detectable axe violations`, async ({ page }) => {
+		await page.setViewportSize({ width, height: 844 });
+		await page.goto('/');
+		await expect(page.getByRole('heading', { name: 'YU Scheduler' })).toBeVisible();
+		if (width >= 1024) {
+			await addCourse(page, 'math', /MATH 101/);
+			await addCourse(page, 'phys', /PHYS 101/);
+			await expect(classBlock(page, 'PHYS 101')).toBeVisible();
+		}
 
-	const accessibilityScanResults = await new AxeBuilder({ page })
-		.include('main')
-		.disableRules(['color-contrast'])
-		.analyze();
+		const accessibilityScanResults = await new AxeBuilder({ page })
+			.include('main')
+			.disableRules(width >= 1024 ? [] : ['color-contrast'])
+			.analyze();
 
-	expect(accessibilityScanResults.violations).toEqual([]);
-});
+		expect(accessibilityScanResults.violations).toEqual([]);
+	});
+}
 
 test('home route meets a local preview performance smoke budget', async ({ page }) => {
 	const startedAt = Date.now();

@@ -65,13 +65,21 @@ export const COURSE_COLORS = [
 	'pink',
 	'cyan',
 	'yellow',
-	'lime'
+	'lime',
+	'indigo',
+	'grass',
+	'magenta',
+	'amber',
+	'teal',
+	'coral',
+	'slate',
+	'brown'
 ] as const;
 
 export type CourseColor = (typeof COURSE_COLORS)[number];
 
 /**
- * Give each selected course a colour, unique for up to eight courses. After that
+ * Give each selected course a colour, unique for up to sixteen courses. After that
  * the least used colours repeat.
  *
  * Pass the last result as `previous`: courses that are still selected keep their

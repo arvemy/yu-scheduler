@@ -27,6 +27,176 @@ export const en = {
 		blockUnblockDay: 'Click to block/unblock entire day',
 		clearAll: 'Clear all selections and blocked hours'
 	},
+	planner: {
+		myCourses: 'My courses',
+		clearAll: 'Clear all',
+		cleared: 'Selection cleared',
+		clearedDetail: '{{removed}} removed.',
+		courseCount_one: '1 course',
+		courseCount_other: '{{count}} courses',
+		blockedCount_one: '1 blocked hour',
+		blockedCount_other: '{{count}} blocked hours',
+		undo: 'Undo',
+		akts: '{{count}} AKTS',
+		or: 'or',
+		noSetTime: 'No set time',
+		section: 'Section {{section}}',
+		sectionShort: 'S{{section}}',
+		viewOnObs: 'View course on OBS',
+		loading: 'Loading courses for {{term}}…',
+		header: {
+			term: 'Term: {{term}}',
+			chooseTerm: 'Choose a term',
+			saved: 'Saved schedules',
+			language: 'Language: {{language}}',
+			about: 'About YU Scheduler'
+		},
+		program: {
+			label: 'Program: {{program}}',
+			all: 'All programs',
+			search: 'Search programs',
+			none: 'No matching programs',
+			associate: 'Associate programs',
+			bachelor: 'Bachelor’s programs',
+			master: 'Master’s programs'
+		},
+		search: {
+			label: 'Search by course code or name',
+			results: 'Course results',
+			limited: 'The first {{count}} are shown. Keep typing to narrow the list.',
+			emptyTitle: 'No matching courses',
+			emptyProgram: 'Nothing in {{program}} matches “{{query}}”.',
+			emptyAll: 'Nothing in {{term}} matches “{{query}}”.',
+			allPrograms: 'Search all programs',
+			added: 'Added'
+		},
+		groups: {
+			title: 'Course groups',
+			dialogTitle: '{{group}} courses',
+			hint: 'Select courses to add them to your week.',
+			done: 'Done',
+			none: 'This program has no courses this term.'
+		},
+		list: {
+			label: 'Selected courses',
+			pickOne: 'Pick one',
+			alternatives: '{{count}} alternatives',
+			reorder: 'Reorder {{course}}',
+			remove: 'Remove {{course}}',
+			any: 'Any',
+			chooseSection: '{{course}}: {{section}}. Choose a section',
+			sections_one: '{{course}} · 1 section',
+			sections_other: '{{course}} · {{count}} sections',
+			anySection: 'Any section',
+			anySectionDetail: 'Use the sections that fit best',
+			searchSections: 'Search by section or day',
+			noSections: 'No matching sections',
+			and: 'AND',
+			or: 'OR',
+			andDetail: 'Include both courses.',
+			orDetail: 'Choose one of these courses.',
+			rule: 'Rule between {{first}} and {{second}}: {{rule}}'
+		},
+		summary: {
+			total: 'Total credits',
+			partial: 'Some courses have no credit data, so the total may be higher.',
+			empty: 'Add a course to start building your week.',
+			fit_one: '1 schedule fits',
+			fit_other: '{{count}} schedules fit',
+			updating: 'Updating schedules…',
+			none: 'No schedule fits',
+			failed: 'Couldn’t build schedules',
+			untimed: 'These courses have no set time.',
+			unavailable: 'Courses will appear here once they load.'
+		},
+		toolbar: {
+			title: 'Weekly schedule',
+			of: 'of',
+			previous: 'Previous schedule',
+			next: 'Next schedule',
+			download: 'Download',
+			preparing: 'Preparing PNG…',
+			downloaded: 'Schedule downloaded',
+			save: 'Save',
+			saved: 'Saved'
+		},
+		grid: {
+			label: 'Week. Select a slot, time or day to block it.',
+			time: 'Time',
+			slot: 'Block {{day}} {{time}}',
+			column: 'Block all of {{day}}',
+			row: 'Block {{time}} every day',
+			blocked: 'Blocked',
+			block: 'Block',
+			unblock: 'Unblock',
+			overlap: 'Overlap',
+			hint: 'Select a slot, time or day to block it.',
+			evenings: 'Show evenings',
+			weekends: 'Show weekends',
+			eveningsFor: 'Evenings shown for {{course}}',
+			weekendFor: 'Weekend shown for {{course}}',
+			blockThese: 'Block these hours'
+		},
+		tip: {
+			title: 'Keep time free',
+			message:
+				'Select a slot to block it, or drag over several. Use a day or time heading to block its whole column or row. Select it again to undo.',
+			action: 'Got it'
+		},
+		start: {
+			title: 'Start with your courses',
+			message: 'Search by name or browse a course group. Schedules appear here as you add them.'
+		},
+		unavailable: {
+			title: 'Couldn’t load the course catalog',
+			message: 'Check your connection and try loading the courses again.',
+			action: 'Reload courses'
+		},
+		failed: {
+			title: 'Couldn’t build schedules',
+			message: 'Something went wrong on our side. Your courses are still here.',
+			action: 'Try again'
+		},
+		issue: {
+			remove: 'Remove {{course}}',
+			blockedTitle: 'No schedule fits these hours',
+			blockedOnly:
+				'{{name}} only meets on {{times}}. Unblock those hours or remove {{course}} to continue.',
+			blockedEvery:
+				'Every section of {{name}} meets in blocked hours. Free the fewest hours it needs, or remove {{course}}.',
+			unblock: 'Unblock these hours',
+			overlapTitle: '{{first}} and {{second}} overlap',
+			overlapOnly: 'Both courses meet on {{times}}.',
+			overlapEvery: 'Every section of {{first}} overlaps with {{second}}.',
+			overlapBlocked: 'The sections outside your blocked hours always overlap.',
+			takeOne: 'Take one of them, or remove a course.',
+			removeOne: 'Remove a course to continue.',
+			alternatives: 'Make them alternatives',
+			sectionTitle: 'Section {{section}} is no longer offered',
+			sectionOne: '{{course}} now only has section {{sections}}. Use it, or remove the course.',
+			sectionMany:
+				'{{course}} now has sections {{sections}}. Use any section, or remove the course.',
+			sectionCount:
+				'{{course}} now has {{count}} other sections. Use any section, or remove the course.',
+			anySection: 'Use any section',
+			courseTitle: '{{course}} isn’t offered this term',
+			courseMessage: 'Remove it to see the schedules for your other courses.',
+			generalTitle: 'No schedule fits',
+			general: 'These courses can’t all be taken together. Try another section or remove a course.',
+			generalBlocked:
+				'These courses can’t all be taken together in the hours you left open. Free some time or remove a course.',
+			unblockAll: 'Unblock all hours'
+		},
+		days: {
+			Monday: 'Mon',
+			Tuesday: 'Tue',
+			Wednesday: 'Wed',
+			Thursday: 'Thu',
+			Friday: 'Fri',
+			Saturday: 'Sat',
+			Sunday: 'Sun'
+		}
+	},
 	courseSelector: {
 		search: 'Search and select courses',
 		typeToSearch: 'Type to search courses',

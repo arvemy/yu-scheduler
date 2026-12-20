@@ -17,7 +17,7 @@ export const translateTerm = (term: string, t: Translator): string => {
 	} else if (mYearRangeSeason) {
 		seasonRaw = mYearRangeSeason[3].toLowerCase();
 		yearText = mYearRangeSeason[2]
-			? `${mYearRangeSeason[1]}-${mYearRangeSeason[2]}`
+			? `${mYearRangeSeason[1]}–${mYearRangeSeason[2]}`
 			: mYearRangeSeason[1];
 	} else {
 		return term;
@@ -42,9 +42,7 @@ export const translateTerm = (term: string, t: Translator): string => {
 			return term;
 	}
 
-	const locale = t('locale.code');
-	const seasonTranslated = t(seasonKey);
-	return locale === 'tr' ? `${yearText} ${seasonTranslated}` : `${seasonTranslated} ${yearText}`;
+	return `${t(seasonKey)} ${yearText}`;
 };
 
 export const getLatestTerm = (list: string[]): string | null => {
