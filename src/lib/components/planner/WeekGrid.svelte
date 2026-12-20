@@ -278,7 +278,7 @@
 
 				<div class="relative flex flex-1 flex-col" role="rowgroup" bind:this={body}>
 					{#each shownSlots as slot, r (slot)}
-						{@const time = slot.slice(0, 5)}
+						{const time = $derived(slot.slice(0, 5))}
 						<div role="row" class="flex min-h-8.5 flex-1 border-t border-border">
 							<div
 								role="rowheader"

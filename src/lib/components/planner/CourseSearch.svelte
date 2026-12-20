@@ -131,7 +131,7 @@
 					<Command.Viewport>
 						{#if needle}
 							{#each results.slice(0, MAX_RESULTS) as course (course.code)}
-								{@const added = selected.includes(course.code)}
+								{const added = $derived(selected.includes(course.code))}
 								<Command.Item
 									value={course.code}
 									class="flex h-15 cursor-pointer items-center gap-3 rounded-md px-3 data-selected:bg-primary-soft"

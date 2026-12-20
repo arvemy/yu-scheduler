@@ -1,5 +1,11 @@
 <script lang="ts">
-	import { dragHandle, dragHandleZone, SHADOW_ITEM_MARKER_PROPERTY_NAME } from 'svelte-dnd-action';
+	import {
+		type DndZoneAttributes,
+		dragHandle,
+		dragHandleZone,
+		SHADOW_ITEM_MARKER_PROPERTY_NAME
+	} from 'svelte-dnd-action';
+	import { fromAction } from 'svelte/attachments';
 	import { flip } from 'svelte/animate';
 	import { prefersReducedMotion } from 'svelte/motion';
 	import { GripVertical, X } from '@lucide/svelte';
@@ -15,7 +21,6 @@
 	let { planner, touch = false }: { planner: Planner; touch?: boolean } = $props();
 
 	type Item = { id: string; course: string; [SHADOW_ITEM_MARKER_PROPERTY_NAME]?: boolean };
-	type DndEvent = CustomEvent<{ items: Item[]; info: { id: string } }>;
 
 	// The order while a row is being dragged; otherwise the planner's own order.
 	let dragged = $state.raw<{ items: Item[]; course: string } | null>(null);
@@ -40,35 +45,36 @@
 
 	const flipDurationMs = $derived(prefersReducedMotion.current ? 0 : 160);
 
-	const onConsider = ({ detail }: DndEvent) => {
-		dragged = { items: detail.items, course: detail.info.id };
-	};
-	const onFinalize = ({ detail }: DndEvent) => {
-		dragged = null;
-		planner.reorder(
-			detail.items.map(({ course }) => course),
-			detail.info.id
-		);
+	const dragEvents: DndZoneAttributes<Item> = {
+		onconsider({ detail }) {
+			dragged = { items: detail.items, course: detail.info.id };
+		},
+		onfinalize({ detail }) {
+			dragged = null;
+			planner.reorder(
+				detail.items.map(({ course }) => course),
+				detail.info.id
+			);
+		}
 	};
 </script>
 
 <ul
 	class="outline-none"
 	aria-label={t('planner.list.label')}
-	use:dragHandleZone={{
+	{@attach fromAction(dragHandleZone, () => ({
 		items,
 		flipDurationMs,
 		dropTargetStyle: {},
 		dragDisabled: items.length < 2,
 		transformDraggedElement: (element) => element?.classList.add('is-dragged')
-	}}
-	onconsider={onConsider}
-	onfinalize={onFinalize}
+	}))}
+	{...dragEvents}
 >
 	{#each rows as { item, next, group, first, last, end } (item.id)}
-		{@const course = item.course}
-		{@const title = courseTitle(planner.meta[course], i18n.locale)}
-		{@const conflict = planner.conflicts.has(course)}
+		{const course = $derived(item.course)}
+		{const title = $derived(courseTitle(planner.meta[course], i18n.locale))}
+		{const conflict = $derived(planner.conflicts.has(course))}
 		<li class="course-item" animate:flip={{ duration: flipDurationMs }}>
 			<div class={['unit', group > 1 && 'or', first && 'first', last && 'last']}>
 				{#if group > 1 && first}
@@ -93,7 +99,7 @@
 					]}
 				>
 					<span
-						use:dragHandle
+						{@attach fromAction(dragHandle)}
 						class="-mx-1 flex h-full cursor-grab items-center rounded-sm px-1 text-handle hover:text-ink-muted focus-visible:shadow-focus focus-visible:outline-none"
 						aria-label={t('planner.list.reorder', { course })}
 					>

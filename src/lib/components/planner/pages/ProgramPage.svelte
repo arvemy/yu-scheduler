@@ -33,7 +33,7 @@
 				<h2 class="menu-heading">{t(`planner.program.${degree}`)}</h2>
 				<ul>
 					{#each items as { id, label } (id)}
-						{@const chosen = id === planner.programId}
+						{const chosen = $derived(id === planner.programId)}
 						<li>
 							<button
 								type="button"

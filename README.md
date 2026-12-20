@@ -45,7 +45,7 @@ uv run yu-data export-catalog --academic-year 2026-2027   # -> ../static/data/ca
 
 ### Prerequisites
 
-Use Node.js 26 (26.12.0 or later) and [pnpm 12](https://pnpm.io/). CI reads the Node.js version from `.node-version`, and `package.json` pins the exact pnpm version. To install pnpm with npm:
+Use Node.js 26 (26.15.1 or later) and [pnpm 12](https://pnpm.io/). CI reads the Node.js version from `.node-version`, and `package.json` pins the exact pnpm version. To install pnpm with npm:
 
 ```bash
 npm install --global pnpm@12

@@ -212,7 +212,7 @@
 />
 <SettingsSheet bind:open={settings.get, settings.set} {workspace} {onOpenAbout} />
 {#if shown}
-	{@const item = shown}
+	{const item = $derived(shown)}
 	<ClassSheet
 		bind:open={details.get, details.set}
 		{item}

@@ -20,6 +20,21 @@ test('adds a course, shows it on the week and restores it after a reload', async
 	await expect(classBlock(page, 'MATH 101')).toBeVisible();
 });
 
+test('reorders courses with the keyboard and persists the result', async ({ page }) => {
+	await page.goto('/');
+	await addCourse(page, 'math', /MATH 101/);
+	await addCourse(page, 'sofl', /SOFL 499/);
+	const handles = page.locator('[aria-label^="Reorder "]');
+	await expect(handles).toHaveCount(2);
+	const second = await handles.last().getAttribute('aria-label');
+	await handles.first().press('Space');
+	await page.keyboard.press('ArrowDown');
+	await page.keyboard.press('Space');
+	await expect(handles.first()).toHaveAttribute('aria-label', second!);
+	await page.reload();
+	await expect(handles.first()).toHaveAttribute('aria-label', second!);
+});
+
 test('adds courses from a course group', async ({ page }) => {
 	await page.goto('/');
 	await page.getByRole('button', { name: /^PHYS 1 course/ }).click();

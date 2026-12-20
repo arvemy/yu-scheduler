@@ -72,7 +72,7 @@
 			</p>
 			<ul aria-label={t('planner.search.results')}>
 				{#each results.slice(0, MAX_RESULTS) as course (course.code)}
-					{@const added = planner.courses.includes(course.code)}
+					{const added = $derived(planner.courses.includes(course.code))}
 					<li class="border-t border-border">
 						<button
 							type="button"
