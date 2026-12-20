@@ -64,6 +64,12 @@ describe('diagnose', () => {
 		expect(diagnose(input({ units: [['A', 'B']], choices: { A: '1' } })).kind).toBe('general');
 	});
 
+	it('never blames a course that has a section without a set time', () => {
+		const sections = { A: [section('1', ['Monday', 520, 570]), section('2')], B: [section('1')] };
+		const blocked = [{ day: 'Monday', slot: '08:40-09:30' }];
+		expect(diagnose(input({ sections, blocked })).kind).toBe('general');
+	});
+
 	it('falls back to a general reason', () => {
 		expect(diagnose(input({}))).toEqual({ kind: 'general', hasBlocked: false });
 	});

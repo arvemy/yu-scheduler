@@ -39,13 +39,9 @@ describe('mergeMeetings', () => {
 });
 
 describe('buildSections', () => {
-	it('sorts sections and leaves one with a missing hour without a set time', () => {
+	it('sorts sections and leaves the ones without a set time empty', () => {
 		const { X } = buildSections({
-			X: [
-				session('Monday', '08:40', '09:30', '10'),
-				session('Monday', '08:40', '09:30', '2'),
-				session(null, null, null, '2')
-			]
+			X: [session('Monday', '08:40', '09:30', '10'), session(null, null, null, '2')]
 		});
 		expect(X.map(({ id, meetings }) => [id, meetings.length])).toEqual([
 			['2', 0],

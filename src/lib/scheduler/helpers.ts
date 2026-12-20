@@ -8,6 +8,7 @@ import type {
 	WarningInfo
 } from '#lib/types/index.js';
 import {
+	ANY_SECTION,
 	DAYS_OF_WEEK,
 	DAY_MAP,
 	TERM_SUFFIX,
@@ -140,30 +141,31 @@ export const timeToMinutes = (timeStr: string | null | undefined): number => {
 	return hours * 60 + minutes;
 };
 
-export const buildEligibleSections = (data: Record<string, SessionData[]>): EligibleSections => {
-	const courses: Record<string, Record<string, SessionData[]>> = {};
-	for (const [courseCode, sessions] of Object.entries(data)) {
-		for (const session of sessions) {
-			const section = session.Section;
-			if (!courses[courseCode]) courses[courseCode] = {};
-			if (!courses[courseCode][section]) courses[courseCode][section] = [];
-			courses[courseCode][section].push(session);
-		}
-	}
+const hasSetTime = (session: SessionData): boolean =>
+	Boolean(session.Day && session['Start Time'] && session['End Time']);
 
+export const buildEligibleSections = (data: Record<string, SessionData[]>): EligibleSections => {
 	const eligibleSections: EligibleSections = {};
-	for (const [courseCode, sections] of Object.entries(courses)) {
-		eligibleSections[courseCode] = [];
-		for (const [section, sessions] of Object.entries(sections)) {
-			const hasAllSessions = sessions.every(
-				(session) => session.Day && session['Start Time'] && session['End Time']
-			);
-			if (hasAllSessions) {
-				eligibleSections[courseCode].push([section, sessions]);
-			}
+	for (const [courseCode, sessions] of Object.entries(data)) {
+		const sections = new Map<string, SessionData[]>();
+		for (const session of sessions) {
+			const own = sections.get(session.Section);
+			if (own) own.push(session);
+			else sections.set(session.Section, [session]);
 		}
+		eligibleSections[courseCode] = [...sections];
 	}
 	return eligibleSections;
+};
+
+/**
+ * Sections without a set time are interchangeable on a timetable. When any of
+ * them will do, they become one option that names no section: a thesis with
+ * twenty advisors shouldn't turn every schedule into twenty.
+ */
+const collapseUntimedSections = (sections: Array<[string, SessionData[]]>): typeof sections => {
+	const timed = sections.filter(([, sessions]) => sessions.some(hasSetTime));
+	return sections.length - timed.length > 1 ? [...timed, [ANY_SECTION, []]] : sections;
 };
 
 export const sessionOverlapsBlocked = (session: SessionData, blockedSet: Set<string>): boolean => {
@@ -287,7 +289,7 @@ export const filterEligibleCourses = (
 
 		if (filtered.length > 0) {
 			validCourses.push(course);
-			filteredSections[course] = filtered;
+			filteredSections[course] = sectionChoice ? filtered : collapseUntimedSections(filtered);
 		} else {
 			excludedCourses.push(course);
 		}

@@ -68,10 +68,9 @@ export const diagnose = (input: DiagnoseInput): Issue => {
 	const candidates = new Map<string, Section[]>();
 	const open = new Map<string, Section[]>();
 	for (const course of units.flat()) {
-		const own = sections[course].filter(
-			({ id, meetings }) => meetings.length > 0 && (!choices[course] || choices[course] === id)
-		);
-		if (own.length === 0) continue; // No set time: nothing to conflict with.
+		const own = sections[course].filter(({ id }) => !choices[course] || choices[course] === id);
+		// A section without a set time always fits.
+		if (own.some(({ meetings }) => meetings.length === 0)) continue;
 		const free = own.filter((section) => blockedSlots(section).length === 0);
 		if (free.length === 0) {
 			const slots = own

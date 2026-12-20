@@ -3,8 +3,9 @@
 	import { Ban, ExternalLink, X } from '@lucide/svelte';
 	import { t } from '#lib/i18n/index.js';
 	import { courseColorStyle, sectionLabel, timeLabel } from '#lib/planner/labels.js';
-	import { formatMinutes, formatSection, type Meeting } from '#lib/planner/meetings.js';
+	import type { Meeting } from '#lib/planner/meetings.js';
 	import type { CourseColor } from '#lib/utils/colors.js';
+	import ClassText from './ClassText.svelte';
 
 	let {
 		course,
@@ -40,56 +41,14 @@
 	} = $props();
 
 	let open = $state(false);
-
-	const single = $derived(rows < 1.75);
-	const shortSection = $derived(t('planner.sectionShort', { section: formatSection(section) }));
-	const sectionText = 'text-xs font-[560] whitespace-nowrap';
 </script>
 
 <Popover.Root bind:open>
 	<Popover.Trigger
-		class={[
-			'@container pointer-events-auto absolute flex cursor-pointer flex-col justify-between gap-0.5 overflow-hidden rounded-md border-l-4 border-(--accent) bg-(--soft) text-left text-(--ink) transition-shadow hover:shadow-popover focus-visible:shadow-focus focus-visible:outline-none data-[state=open]:shadow-popover',
-			dense ? 'px-2' : 'px-3',
-			dense || single ? 'py-1.5' : 'py-2'
-		]}
+		class="pointer-events-auto absolute cursor-pointer rounded-md transition-shadow hover:shadow-popover focus-visible:shadow-focus focus-visible:outline-none data-[state=open]:shadow-popover"
 		style={`${position} ${courseColorStyle(color)}`}
 	>
-		<span class="flex w-full min-w-0 flex-col gap-0.5">
-			<span class="flex items-center justify-between gap-1">
-				<span class={['truncate font-bold tracking-snug', dense ? 'text-sm' : 'text-md leading-5']}>
-					{course}
-				</span>
-				{#if dense || single}
-					<span class={[sectionText, !single && 'hidden @min-[6rem]:inline']}>{shortSection}</span>
-				{/if}
-			</span>
-			{#if !single && title}
-				<span
-					class={[
-						'font-medium',
-						dense ? 'text-xs' : 'text-sm',
-						rows >= 2.75 ? 'line-clamp-2' : 'truncate'
-					]}
-				>
-					{title}
-				</span>
-			{/if}
-		</span>
-		{#if !single}
-			<span class="flex w-full items-center justify-between gap-1">
-				{#if dense}
-					<!-- A narrow column has no room for the section beside the code. The rows
-					     show where the class ends, so the end time makes way for it. -->
-					<span class={[sectionText, 'hidden @min-[6rem]:inline']}>{timeLabel(meeting)}</span>
-					<span class={[sectionText, '@min-[6rem]:hidden']}>{formatMinutes(meeting.start)}</span>
-					<span class={[sectionText, '@min-[6rem]:hidden']}>{shortSection}</span>
-				{:else}
-					<span class={sectionText}>{timeLabel(meeting)}</span>
-					<span class={sectionText}>{shortSection}</span>
-				{/if}
-			</span>
-		{/if}
+		<ClassText {course} {title} {section} {meeting} {rows} {dense} />
 		<span class="sr-only">{t(`timetable.days.${meeting.day}`)}</span>
 	</Popover.Trigger>
 	<Popover.Portal>

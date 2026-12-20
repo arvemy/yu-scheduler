@@ -69,7 +69,7 @@ export const sectionChoicesFromSchedule = (
 ): SectionChoices => {
 	const choices: SectionChoices = {};
 	for (const section of data.schedules[scheduleIndex]?.sections ?? []) {
-		choices[section.course] = section.section;
+		choices[section.course] = section.section || null;
 	}
 	return choices;
 };

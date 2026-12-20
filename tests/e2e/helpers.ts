@@ -36,7 +36,14 @@ export const mockCourseApi = async (page: Page) => {
 						Section: '01',
 						Classroom: 'B2'
 					}
-				]
+				],
+				'SOFL 499': ['01', '02'].map((Section) => ({
+					Day: null,
+					'Start Time': null,
+					'End Time': null,
+					Section,
+					Classroom: null
+				}))
 			})
 		});
 	});

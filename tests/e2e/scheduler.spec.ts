@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import { addCourse, classBlock, mockCourseApi, seedBrowserState } from './helpers';
 
@@ -80,7 +81,24 @@ test('downloads the schedule as an image', async ({ page }) => {
 	await expect(classBlock(page, 'MATH 101')).toBeVisible();
 	const download = page.waitForEvent('download');
 	await page.getByRole('button', { name: 'Download' }).click();
-	expect((await download).suggestedFilename()).toBe('schedule-1.png');
+	const file = await download;
+	expect(file.suggestedFilename()).toBe('schedule-1.png');
+	await expect(page.getByText('schedule-1.png · 2400 × 1800 px')).toBeVisible();
+
+	// A PNG states its width and height right after the header.
+	const image = await readFile(await file.path());
+	expect([image.readUInt32BE(16), image.readUInt32BE(20)]).toEqual([2400, 1800]);
+});
+
+test('keeps a course without a set time in the schedule', async ({ page }) => {
+	await page.goto('/');
+	await addCourse(page, 'sofl', /SOFL 499/);
+	await expect(page.getByText('1 schedule fits')).toBeVisible();
+	const untimed = page.getByRole('listitem').filter({ hasText: 'Any section' });
+	await expect(untimed.filter({ hasText: 'SOFL 499' }).last()).toBeVisible();
+	await addCourse(page, 'math', /MATH 101/);
+	await expect(classBlock(page, 'MATH 101')).toBeVisible();
+	await expect(page.getByText('1 schedule fits')).toBeVisible();
 });
 
 test('offers to reload when the courses cannot be loaded', async ({ page }) => {

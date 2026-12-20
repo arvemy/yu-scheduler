@@ -106,7 +106,6 @@ export const tr = {
 			updating: 'Programlar güncelleniyor…',
 			none: 'Uygun program yok',
 			failed: 'Programlar oluşturulamadı',
-			untimed: 'Bu derslerin saati belirlenmemiş.',
 			unavailable: 'Dersler yüklenince burada görünecek.'
 		},
 		toolbar: {
@@ -117,6 +116,11 @@ export const tr = {
 			download: 'İndir',
 			preparing: 'Hazırlanıyor…',
 			downloaded: 'Program indirildi',
+			preparingImage: 'Programınız hazırlanıyor',
+			imageDetail: '{{file}} · {{width}} × {{height}} px',
+			downloadFailed: 'Program indirilemedi',
+			downloadFailedDetail: 'Ders seçimleriniz yerinde duruyor.',
+			retry: 'Yeniden dene',
 			save: 'Kaydet',
 			saved: 'Kaydedildi'
 		},
@@ -188,6 +192,7 @@ export const tr = {
 				'Bu dersler açık bıraktığınız saatlere birlikte sığmıyor. Biraz yer açın veya bir dersi kaldırın.',
 			unblockAll: 'Tüm engelleri kaldır'
 		},
+		university: 'Yaşar Üniversitesi',
 		days: {
 			Monday: 'Pzt',
 			Tuesday: 'Sal',

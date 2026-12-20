@@ -13,7 +13,8 @@ const data: Record<string, SessionData[]> = {
 	],
 	'B 1': [session('Wednesday', '08:40', '09:30', '1')],
 	'C 1': [session('Wednesday', '08:40', '09:30', '1')],
-	'D 1': [session(null, null, null, '1')]
+	'D 1': [session(null, null, null, '1')],
+	'E 1': [session(null, null, null, '1'), session(null, null, null, '2')]
 };
 
 vi.mock('#lib/scheduler/api.js', () => ({
@@ -90,10 +91,13 @@ describe('Planner', () => {
 	});
 
 	it('keeps courses without a set time apart from the week', async () => {
-		const planner = await start({ selectedCourses: ['D 1'] });
+		const planner = await start({ selectedCourses: ['A 1', 'D 1', 'E 1'] });
 		expect(planner.issue).toBeNull();
-		expect(planner.schedule).toBeNull();
-		expect(planner.untimed).toEqual([{ course: 'D 1', section: '1' }]);
+		expect(planner.schedules).toHaveLength(3);
+		expect(planner.untimed).toEqual([
+			{ course: 'D 1', section: '1' },
+			{ course: 'E 1', section: null }
+		]);
 	});
 
 	it('clears everything and undoes it', async () => {

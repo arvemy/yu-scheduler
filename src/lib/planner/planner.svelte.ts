@@ -26,6 +26,7 @@ import { parseStoredJson, storeJson } from '#lib/utils/storage.js';
 import { getLatestTerm } from '#lib/utils/term.js';
 import { diagnose, findMissing, issueCourses, type Issue } from './diagnose.js';
 import { buildSections, slotKey, type Section } from './meetings.js';
+import { untimedSections } from './week.js';
 import { assignUnitColors, fromUnits, joinUnits, regroup, toUnits, type Unit } from './units.js';
 
 /** Everything the student chose for a term. Replaced as a whole, never mutated. */
@@ -107,18 +108,8 @@ export class Planner {
 	conflicts = $derived(new Set(issueCourses(this.issue)));
 	akts = $derived(computeAktsTotals(this.courses, fromUnits(this.units).or, this.meta));
 
-	/** Required courses that can't be drawn on the week. */
-	untimed = $derived(
-		this.units
-			.filter((unit) => unit.every((course) => this.isUntimed(course)))
-			.flat()
-			.map((course) => ({
-				course,
-				section:
-					this.choices[course] ??
-					(this.sections[course].length === 1 ? this.sections[course][0].id : null)
-			}))
-	);
+	/** Courses of the schedule on screen that can't be drawn on the week. */
+	untimed = $derived(untimedSections(this.schedule));
 
 	#load = 0;
 	#timer: ReturnType<typeof setTimeout> | undefined;
@@ -180,14 +171,6 @@ export class Planner {
 	setProgram(id: string | null): void {
 		this.programId = id;
 		if (this.term) storeText(getTermKey(this.term, 'selectedProgram'), id);
-	}
-
-	/** Every section of the course is without a time, or the chosen one is. */
-	isUntimed(course: string): boolean {
-		const all = this.sections[course] ?? [];
-		const choice = this.choices[course];
-		const own = choice ? all.filter(({ id }) => id === choice) : all;
-		return own.length > 0 && own.every(({ meetings }) => meetings.length === 0);
 	}
 
 	toggleCourse(course: string): void {
@@ -330,8 +313,7 @@ export class Planner {
 			sections: this.sections
 		};
 		const missing = findMissing(input);
-		const nothingToPlace = this.courses.every((course) => this.isUntimed(course));
-		if (missing || nothingToPlace) {
+		if (missing || this.courses.length === 0) {
 			this.issue = missing;
 			this.#result = null;
 			this.#index = 0;
