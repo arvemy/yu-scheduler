@@ -69,7 +69,12 @@
 	</div>
 	<p class="text-md font-regular tracking-snug text-ink-muted">{message}</p>
 	{#if actions}
-		<div class={['flex flex-wrap items-center gap-2.5 pt-1.5', page && 'justify-center']}>
+		<div
+			class={[
+				'flex flex-wrap items-center gap-2.5 pt-1.5 max-md:[&_.btn]:h-12',
+				page && 'justify-center'
+			]}
+		>
 			{@render actions()}
 		</div>
 	{/if}

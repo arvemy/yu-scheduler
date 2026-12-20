@@ -4,7 +4,12 @@
 	import TextField from '#lib/components/ui/TextField.svelte';
 	import { t } from '#lib/i18n/index.js';
 	import { normalizeForSearch } from '#lib/utils/search.js';
-	import type { CourseGroup, CourseInfo } from './course-info.js';
+	import {
+		MAX_RESULTS,
+		searchCourses,
+		type CourseGroup,
+		type CourseInfo
+	} from '#lib/planner/catalogue.js';
 	import CourseResult from './CourseResult.svelte';
 
 	let {
@@ -34,31 +39,13 @@
 		onAllPrograms: () => void;
 	} = $props();
 
-	/** Enough to choose from, and few enough to draw without a delay */
-	const MAX_RESULTS = 60;
-
 	let root = $state<HTMLElement | null>(null);
 	let input = $state<HTMLInputElement | null>(null);
 	let query = $state('');
 	let active = $state(false);
 
 	const needle = $derived(normalizeForSearch(query));
-	const results = $derived.by(() => {
-		if (!needle) return [];
-		// "comp3327" finds COMP 3327 too.
-		const compact = needle.replaceAll(' ', '');
-		const words = needle.split(' ');
-		const rank = ({ searchText, code }: CourseInfo) => {
-			const compactCode = code.replaceAll(' ', '').toLowerCase();
-			if (compactCode.startsWith(compact)) return 0;
-			return words.every((word) => searchText.includes(word)) ? 1 : 2;
-		};
-		return courses
-			.map((course) => ({ course, rank: rank(course) }))
-			.filter((match) => match.rank < 2)
-			.sort((a, b) => a.rank - b.rank)
-			.map((match) => match.course);
-	});
+	const results = $derived(searchCourses(courses, query));
 	const open = $derived(
 		active && !disabled && (needle !== '' || (showGroups && groups.length > 0))
 	);

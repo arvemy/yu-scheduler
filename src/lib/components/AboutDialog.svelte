@@ -40,7 +40,7 @@
 					{href}
 					target="_blank"
 					rel="noopener noreferrer"
-					class="menu-item text-primary hover:bg-canvas focus-visible:shadow-focus"
+					class="menu-item text-primary hover:bg-canvas focus-visible:shadow-focus max-md:min-h-12"
 				>
 					<span class="flex-1">{t(`about.links.${key}`)}</span>
 					<ExternalLink size={16} aria-hidden="true" />

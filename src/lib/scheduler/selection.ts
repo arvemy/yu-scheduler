@@ -100,30 +100,6 @@ export const buildGenerateRequest = (
 	};
 };
 
-/**
- * Identifies everything that feeds schedule generation, so callers can tell
- * whether a generated schedule still matches the current selection.
- */
-export const selectionKey = (
-	term: string | null,
-	courses: string[],
-	blockedHours: BlockedHour[],
-	sectionChoices: SectionChoices,
-	orConnections: OrConnections
-): string => {
-	const sorted = [...courses].sort();
-	const coursesKey = sorted.map((c) => `${c}=${sectionChoices[c] ?? ''}`).join('|');
-	const hoursKey = blockedHours
-		.map((h) => `${h.day}|${h.slot}`)
-		.sort()
-		.join('|');
-	// Order only matters inside OR groups (options are ranked by preference).
-	const groupsKey = buildOptionGroups(courses, orConnections)
-		.map((group) => group.join('>'))
-		.join('|');
-	return `${term ?? 'none'}::${coursesKey}::${hoursKey}::${groupsKey}`;
-};
-
 /** A term's persisted selection state; fields that are missing or invalid are omitted. */
 export interface StoredTermSelection {
 	selectedCourses?: string[];

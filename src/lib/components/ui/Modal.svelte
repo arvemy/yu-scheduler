@@ -2,7 +2,10 @@
 	import type { Snippet } from 'svelte';
 	import { Dialog } from 'bits-ui';
 	import { X } from '@lucide/svelte';
+	import { MediaQuery } from 'svelte/reactivity';
+	import { toast } from 'svelte-sonner';
 	import { t } from '#lib/i18n/index.js';
+	import { BREAKPOINTS } from '#lib/utils/breakpoints.js';
 
 	let {
 		open = $bindable(false),
@@ -34,8 +37,11 @@
 	// Start in the first field, or else on the dialog itself. The close button comes
 	// first in the order, and a focus ring there would draw the eye to leaving.
 	let content = $state<HTMLElement | null>(null);
+	const phone = new MediaQuery(`width < ${BREAKPOINTS.md}px`);
 	const focusFirst = (event: Event) => {
 		event.preventDefault();
+		// Toasts are at the bottom of a phone, where they would cover the sheet.
+		if (phone.current) toast.dismiss();
 		(
 			content?.querySelector<HTMLElement>('input[type="text"], input[type="search"]') ?? content
 		)?.focus();

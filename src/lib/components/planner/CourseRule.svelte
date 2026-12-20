@@ -7,24 +7,29 @@
 		rule,
 		first,
 		second,
+		touch = false,
 		onChange
 	}: {
 		rule: 'and' | 'or';
 		first: string;
 		second: string;
+		touch?: boolean;
 		onChange: (rule: 'and' | 'or') => void;
 	} = $props();
 
 	const label = $derived(t(`planner.list.${rule}`));
 </script>
 
-<div class={['flex items-center justify-center', rule === 'or' ? 'h-6.5' : 'h-5']}>
+<div class={['flex items-center justify-center', touch ? 'h-7' : rule === 'or' ? 'h-6.5' : 'h-5']}>
 	<DropdownMenu.Root>
 		<DropdownMenu.Trigger
 			class={[
 				'relative flex cursor-pointer items-center gap-1 rounded-full tracking-[0.03em] focus-visible:shadow-focus focus-visible:outline-none',
 				// Larger target than the slim label, without moving the rows apart.
-				'before:absolute before:-inset-x-3 before:-inset-y-1',
+				'before:absolute',
+				touch
+					? 'before:top-1/2 before:left-1/2 before:h-touch before:w-22 before:-translate-1/2'
+					: 'before:-inset-x-3 before:-inset-y-1',
 				rule === 'or'
 					? 'border border-primary-border bg-surface px-2 py-0.5 text-xs font-bold text-primary'
 					: 'px-1 text-[0.6875rem] leading-4 font-semibold text-ink-muted hover:text-ink'

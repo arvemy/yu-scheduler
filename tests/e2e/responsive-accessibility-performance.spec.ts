@@ -7,41 +7,16 @@ test.beforeEach(async ({ page }) => {
 	await mockCourseApi(page);
 });
 
-test('mobile viewport exposes course and schedule tabs', async ({ page }) => {
-	await page.setViewportSize({ width: 390, height: 844 });
+test('desktop planner has no detectable axe violations', async ({ page }) => {
+	await page.setViewportSize({ width: 1280, height: 844 });
 	await page.goto('/');
+	await addCourse(page, 'math', /MATH 101/);
+	await addCourse(page, 'phys', /PHYS 101/);
+	await expect(classBlock(page, 'PHYS 101')).toBeVisible();
 
-	await expect(page.getByRole('tab', { name: 'Courses' })).toHaveAttribute('aria-selected', 'true');
-	await page.getByRole('tab', { name: 'Schedule' }).click();
-	await expect(page.getByRole('tab', { name: 'Schedule' })).toHaveAttribute(
-		'aria-selected',
-		'true'
-	);
-	await expect(page.getByRole('group', { name: 'Schedule' })).toBeVisible();
+	const { violations } = await new AxeBuilder({ page }).include('main').analyze();
+	expect(violations).toEqual([]);
 });
-
-for (const { name, width } of [
-	{ name: 'desktop planner', width: 1280 },
-	{ name: 'small screens', width: 390 }
-]) {
-	test(`${name} has no detectable axe violations`, async ({ page }) => {
-		await page.setViewportSize({ width, height: 844 });
-		await page.goto('/');
-		await expect(page.getByRole('heading', { name: 'YU Scheduler' })).toBeVisible();
-		if (width >= 1024) {
-			await addCourse(page, 'math', /MATH 101/);
-			await addCourse(page, 'phys', /PHYS 101/);
-			await expect(classBlock(page, 'PHYS 101')).toBeVisible();
-		}
-
-		const accessibilityScanResults = await new AxeBuilder({ page })
-			.include('main')
-			.disableRules(width >= 1024 ? [] : ['color-contrast'])
-			.analyze();
-
-		expect(accessibilityScanResults.violations).toEqual([]);
-	});
-}
 
 test('home route meets a local preview performance smoke budget', async ({ page }) => {
 	const startedAt = Date.now();

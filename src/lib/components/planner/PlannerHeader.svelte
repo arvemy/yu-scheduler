@@ -1,16 +1,10 @@
 <script lang="ts">
 	import { DropdownMenu } from 'bits-ui';
-	import {
-		Bookmark,
-		Calendar,
-		Check,
-		ChevronDown,
-		CircleQuestionMark,
-		Globe
-	} from '@lucide/svelte';
-	import { i18n, setLocale, t, type Locale } from '#lib/i18n/index.js';
+	import { Calendar, Check, ChevronDown, CircleQuestionMark, Globe } from '@lucide/svelte';
+	import { i18n, LANGUAGES, setLocale, t, type Locale } from '#lib/i18n/index.js';
 	import { translateTerm } from '#lib/utils/term.js';
 	import Logo from './Logo.svelte';
+	import SavedIcon from './SavedIcon.svelte';
 
 	let {
 		terms,
@@ -26,12 +20,8 @@
 		onOpenAbout: () => void;
 	} = $props();
 
-	const languages: { value: Locale; label: string }[] = [
-		{ value: 'en', label: 'English' },
-		{ value: 'tr', label: 'Türkçe' }
-	];
 	const termLabel = $derived(term ? translateTerm(term, t) : t('planner.header.chooseTerm'));
-	const language = $derived(languages.find(({ value }) => value === i18n.locale)!.label);
+	const language = $derived(LANGUAGES.find(({ value }) => value === i18n.locale)!.label);
 
 	const control =
 		'-mx-2 flex h-9 cursor-pointer items-center gap-2 rounded-md px-2 text-base font-medium tracking-snug whitespace-nowrap hover:bg-canvas focus-visible:shadow-focus focus-visible:outline-none';
@@ -75,14 +65,15 @@
 
 	<div class="flex items-center gap-6">
 		<button type="button" class={control} onclick={onOpenSaved}>
-			<Bookmark size={18} aria-hidden="true" />
-			{t('planner.header.saved')}
+			<SavedIcon />
+			<span class="max-lg:sr-only">{t('planner.header.saved')}</span>
 		</button>
 		<div class="h-6 w-px bg-border" aria-hidden="true"></div>
 		<DropdownMenu.Root>
-			<DropdownMenu.Trigger class={control} aria-label={t('planner.header.language', { language })}>
+			<DropdownMenu.Trigger class={control}>
 				<Globe size={17} aria-hidden="true" />
-				{i18n.locale.toUpperCase()}
+				<span class="sr-only">{t('planner.header.language', { language })}</span>
+				<span aria-hidden="true">{i18n.locale.toUpperCase()}</span>
 				<ChevronDown size={14} class="text-ink-muted" aria-hidden="true" />
 			</DropdownMenu.Trigger>
 			<DropdownMenu.Portal>
@@ -91,7 +82,7 @@
 						value={i18n.locale}
 						onValueChange={(value) => setLocale(value as Locale)}
 					>
-						{#each languages as { value, label } (value)}
+						{#each LANGUAGES as { value, label } (value)}
 							<DropdownMenu.RadioItem {value} class="menu-item" lang={value}>
 								{#snippet children({ checked })}
 									<span class="flex-1">{label}</span>

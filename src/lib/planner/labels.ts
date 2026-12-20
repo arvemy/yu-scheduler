@@ -34,10 +34,16 @@ export const listLabel = (items: readonly string[]): string =>
 export const sectionLabel = (id: string): string =>
 	t('planner.section', { section: formatSection(id) });
 
-/** Inline style that sets a course's colours as `--accent`, `--soft` and `--ink`. */
+/** "Section 01 · 6 AKTS" */
+export const classSummary = ({ section, akts }: { section: string; akts: number | null }): string =>
+	[sectionLabel(section), akts !== null && t('planner.akts', { count: akts })]
+		.filter(Boolean)
+		.join(' · ');
+
+/** Inline style that sets a course's colours as `--accent`, `--soft`, `--mid` and `--ink`. */
 export const courseColorStyle = (color: CourseColor | undefined): string => {
 	const name = `--color-course-${color ?? 'blue'}`;
-	return `--accent: var(${name}); --soft: var(${name}-soft); --ink: var(${name}-ink);`;
+	return `--accent: var(${name}); --soft: var(${name}-soft); --mid: var(${name}-mid); --ink: var(${name}-ink);`;
 };
 
 /** "24 or 25 AKTS" for every possible total, or "24+ AKTS" when some are unknown */

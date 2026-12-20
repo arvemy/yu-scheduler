@@ -10,7 +10,6 @@ import {
 import { generateSchedule, type CancelablePromise } from '#lib/scheduler/workerClient.js';
 import { loadCourseColors } from '#lib/storage/courseColors.js';
 import { getTermKey } from '#lib/storage/keys.js';
-import { storeLastGenerated } from '#lib/storage/lastGenerated.js';
 import type {
 	BlockedHour,
 	CourseMeta,
@@ -210,6 +209,10 @@ export class Planner {
 		this.#change({ blocked: blocked ? [...rest, ...slots] : rest });
 	}
 
+	replaceBlocked(blocked: BlockedHour[]): void {
+		this.#change({ blocked });
+	}
+
 	/** Remove all courses and blocked hours. Returns a function that undoes it. */
 	clear(): () => void {
 		const undo = this.#remember();
@@ -384,7 +387,6 @@ export class Planner {
 							sections: this.sections
 						});
 			this.#storeIndex();
-			storeLastGenerated(this.term, courses, result, this.blocked);
 		} catch (err) {
 			if (this.#request !== request) return;
 			devWarn('Failed to generate schedules', err);

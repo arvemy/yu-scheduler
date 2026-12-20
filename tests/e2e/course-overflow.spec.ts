@@ -4,8 +4,8 @@ const TERM = '2025-2026 Fall';
 const TERM_FILE = '2025-2026_fall.json';
 
 // Selection mirroring the reported screenshot: seven OR-connected courses with
-// long titles (and a couple with multiple sections, so the section <select>
-// widens those chips).
+// long titles (and a couple with multiple sections, so their section
+// buttons are wider).
 const SELECTED = [
 	'MATH 1131',
 	'SOFL 1101',
@@ -74,12 +74,6 @@ test.beforeEach(async ({ page }) => {
 			localStorage.setItem('yuScheduler:welcomeDismissed', 'true');
 			localStorage.setItem('yuScheduler:locale', 'en');
 			localStorage.setItem('yuScheduler:lastSelectedTerm', term as string);
-			// `+page.svelte` restores the selection from the `lastGenerated` key on
-			// term change; seeding it here is what actually populates the chips.
-			localStorage.setItem(
-				`yuScheduler:${term}:lastGenerated`,
-				JSON.stringify({ term, selectedCourses: selected, scheduleData: null })
-			);
 			localStorage.setItem(`yuScheduler:${term}:selectedCourses`, JSON.stringify(selected));
 			localStorage.setItem(`yuScheduler:${term}:orConnections`, JSON.stringify(or));
 		},
@@ -100,15 +94,15 @@ test.beforeEach(async ({ page }) => {
 	);
 });
 
-test('selected OR-connected course chips do not overflow a narrow viewport', async ({ page }) => {
+test('selected courses do not overflow a narrow viewport', async ({ page }) => {
 	await page.setViewportSize({ width: 360, height: 800 });
 	await page.goto('/');
 
-	// Wait until the seeded selection has rendered as chips.
+	await page.getByRole('button', { name: 'My courses · 7' }).click();
 	await expect(page.getByText('MATH 1131').first()).toBeVisible();
 	await expect(page.getByText('SOFL 1611').first()).toBeVisible();
 
-	// The page must not gain a horizontal scrollbar from the chips overflowing.
+	// The page must not gain a horizontal scrollbar from the rows overflowing.
 	const overflow = await page.evaluate(() => ({
 		docScroll: document.documentElement.scrollWidth,
 		docClient: document.documentElement.clientWidth,

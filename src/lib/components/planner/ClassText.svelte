@@ -9,7 +9,8 @@
 		section,
 		meeting,
 		rows,
-		dense
+		dense,
+		wide = false
 	}: {
 		course: string;
 		title: string;
@@ -19,10 +20,14 @@
 		rows: number;
 		/** Small text for narrow columns or low rows */
 		dense: boolean;
+		/** A day on its own has room for "Section 01" */
+		wide?: boolean;
 	} = $props();
 
 	const single = $derived(rows < 1.75);
-	const shortSection = $derived(t('planner.sectionShort', { section: formatSection(section) }));
+	const sectionText = $derived(
+		t(wide ? 'planner.section' : 'planner.sectionShort', { section: formatSection(section) })
+	);
 	const small = 'text-xs font-[560] whitespace-nowrap';
 </script>
 
@@ -30,7 +35,7 @@
 <span
 	class={[
 		'@container flex size-full flex-col justify-between gap-0.5 overflow-hidden rounded-md border-l-4 border-(--accent) bg-(--soft) text-left text-(--ink)',
-		dense ? 'px-2' : 'px-3',
+		dense ? 'pr-1 pl-2' : 'px-3',
 		dense || single ? 'py-1.5' : 'py-2'
 	]}
 >
@@ -39,8 +44,8 @@
 			<span class={['truncate font-bold tracking-snug', dense ? 'text-sm' : 'text-md leading-5']}>
 				{course}
 			</span>
-			{#if dense || single}
-				<span class={[small, !single && 'hidden @min-[6rem]:inline']}>{shortSection}</span>
+			{#if single || (dense && !wide)}
+				<span class={[small, !single && 'hidden @min-[6rem]:inline']}>{sectionText}</span>
 			{/if}
 		</span>
 		{#if !single && title}
@@ -57,15 +62,15 @@
 	</span>
 	{#if !single}
 		<span class="flex w-full items-center justify-between gap-1">
-			{#if dense}
+			{#if dense && !wide}
 				<!-- A narrow column has no room for the section beside the code. The rows
 				     show where the class ends, so the end time makes way for it. -->
 				<span class={[small, 'hidden @min-[6rem]:inline']}>{timeLabel(meeting)}</span>
 				<span class={[small, '@min-[6rem]:hidden']}>{formatMinutes(meeting.start)}</span>
-				<span class={[small, '@min-[6rem]:hidden']}>{shortSection}</span>
+				<span class={[small, '@min-[6rem]:hidden']}>{sectionText}</span>
 			{:else}
 				<span class={small}>{timeLabel(meeting)}</span>
-				<span class={small}>{shortSection}</span>
+				<span class={small}>{sectionText}</span>
 			{/if}
 		</span>
 	{/if}

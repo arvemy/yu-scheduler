@@ -3,9 +3,9 @@
 	import { Check, ChevronDown, GraduationCap } from '@lucide/svelte';
 	import TextField from '#lib/components/ui/TextField.svelte';
 	import { i18n, t } from '#lib/i18n/index.js';
+	import { searchPrograms } from '#lib/planner/programs.js';
 	import { localizedTitle } from '#lib/planner/titles.js';
 	import type { ProgramMeta } from '#lib/types/index.js';
-	import { normalizeForSearch } from '#lib/utils/search.js';
 
 	let {
 		programs,
@@ -22,23 +22,11 @@
 	let open = $state(false);
 	let query = $state('');
 
-	const DEGREES = ['bachelor', 'associate', 'master'];
-	const name = (item: ProgramMeta) => localizedTitle(item.name, i18n.locale);
-	const label = $derived(program ? name(program) : t('planner.program.all'));
+	const label = $derived(
+		program ? localizedTitle(program.name, i18n.locale) : t('planner.program.all')
+	);
 
-	const groups = $derived.by(() => {
-		const needle = normalizeForSearch(query);
-		const matches = programs
-			.filter(({ name: { en, tr }, faculty }) =>
-				normalizeForSearch([en, tr, faculty?.en, faculty?.tr].join(' ')).includes(needle)
-			)
-			.map((item) => ({ id: item.id, degree: item.degree, label: name(item) }))
-			.sort((a, b) => a.label.localeCompare(b.label, i18n.locale));
-		return DEGREES.map((degree) => ({
-			degree,
-			items: matches.filter((item) => item.degree === degree)
-		})).filter(({ items }) => items.length > 0);
-	});
+	const groups = $derived(searchPrograms(programs, query, i18n.locale));
 
 	const choose = (id: string | null) => {
 		open = false;

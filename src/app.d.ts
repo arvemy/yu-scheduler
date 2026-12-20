@@ -5,7 +5,12 @@ declare global {
 		// interface Error {}
 		// interface Locals {}
 		// interface PageData {}
-		// interface PageState {}
+		interface PageState {
+			/** Page open over the week on phones and tablets */
+			view?: 'courses' | 'add' | 'program' | 'block' | 'saved';
+			/** Search the "Add courses" page starts with */
+			query?: string;
+		}
 		// interface Platform {}
 	}
 }

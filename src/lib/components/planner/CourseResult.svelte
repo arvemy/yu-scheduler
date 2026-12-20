@@ -1,9 +1,13 @@
 <script lang="ts">
 	import { Check, Plus } from '@lucide/svelte';
 	import { t } from '#lib/i18n/index.js';
-	import type { CourseInfo } from './course-info.js';
+	import type { CourseInfo } from '#lib/planner/catalogue.js';
 
-	let { course, added }: { course: CourseInfo; added: boolean } = $props();
+	let {
+		course,
+		added,
+		touch = false
+	}: { course: CourseInfo; added: boolean; touch?: boolean } = $props();
 </script>
 
 <span class="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -20,7 +24,8 @@
 </span>
 <span
 	class={[
-		'flex size-8 shrink-0 items-center justify-center rounded-md',
+		'flex shrink-0 items-center justify-center rounded-md',
+		touch ? 'size-touch' : 'size-8',
 		added ? 'bg-primary text-on-primary' : 'bg-primary-soft text-primary'
 	]}
 >
