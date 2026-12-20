@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Schedule } from '#lib/types/index.js';
-import { pngName, scheduleKey, weekFacts } from './saved';
+import { isSavedCopy, pngName, scheduleKey, weekFacts } from './saved';
 
 const schedule = (...sessions: [string | null, string | null, string | null][]): Schedule => ({
 	sections: sessions.map(([Day, start, end], i) => ({
@@ -33,6 +33,34 @@ describe('saved schedules', () => {
 	it('recognises the same sections in another order', () => {
 		const { sections } = schedule(['Monday', '09:40', '10:30'], ['Tuesday', '09:40', '10:30']);
 		expect(scheduleKey({ sections })).toBe(scheduleKey({ sections: [...sections].reverse() }));
+	});
+
+	it('recognises a saved copy by its courses, alternatives and blocked hours', () => {
+		const shown = schedule(['Monday', '09:40', '10:30']);
+		const blocked = [{ day: 'Friday', slot: '08:40-09:30' }];
+		const saved = {
+			id: 's',
+			name: 'Plan',
+			term: 'Fall',
+			selectedCourses: ['A 0', 'B 1'],
+			courseOptionGroups: [['A 0', 'B 1']],
+			scheduleData: {
+				schedules: [shown],
+				warnings: [],
+				warning_codes: [],
+				time_slots: [],
+				days_of_week: []
+			},
+			blockedHours: blocked,
+			activeScheduleIndex: 0,
+			savedAt: 1
+		};
+		const now = { term: 'Fall', schedule: shown, units: [['B 1', 'A 0']], blocked };
+		expect(isSavedCopy(saved, now)).toBe(true);
+		expect(isSavedCopy(saved, { ...now, term: 'Spring' })).toBe(false);
+		expect(isSavedCopy(saved, { ...now, blocked: [] })).toBe(false);
+		expect(isSavedCopy(saved, { ...now, units: [['A 0']] })).toBe(false);
+		expect(isSavedCopy(saved, { ...now, units: [['A 0', 'B 1', 'C 1']] })).toBe(false);
 	});
 
 	it('makes a name safe for a file', () => {

@@ -64,9 +64,12 @@
 	const single = $derived(days === 1);
 	const dense = $derived(small || days > 5 || rows > 10);
 	const blockedKeys = $derived(new Set(blocked.map(slotKey)));
+	/** Until the term has loaded, its blocked hours aren't known and can't be changed. */
+	const ready = $derived(planner.status === 'ready');
 
+	/** A block that goes on into the hidden evening ends at the last row shown. */
 	const place = (day: number, top: number, span: number, columns = 1): string =>
-		placeBlock({ days, rows }, { day: day - from, top, span, columns });
+		placeBlock({ days, rows }, { day: day - from, top, span: Math.min(span, rows - top), columns });
 
 	const inView = ({ day, top }: { day: number; top: number }) =>
 		day >= from && day < from + days && top < rows;
@@ -111,8 +114,9 @@
 	};
 
 	/** Block the slots, or free them if they are all blocked already. */
-	const toggle = (slots: BlockedHour[]) =>
-		onBlock(slots, !slots.every((slot) => blockedKeys.has(slotKey(slot))));
+	const toggle = (slots: BlockedHour[]) => {
+		if (ready) onBlock(slots, !slots.every((slot) => blockedKeys.has(slotKey(slot))));
+	};
 
 	// A heading covers the whole day or week, hidden evenings and weekend included.
 	const columnRange = (day: number): Range => ({
@@ -130,7 +134,7 @@
 
 	const preview = $derived.by(() => {
 		const range = drag ?? hovered;
-		if (!range) return null;
+		if (!range || !ready) return null;
 		const [left, right] = [
 			Math.max(from, Math.min(range.day, range.toDay)),
 			Math.min(from + days - 1, Math.max(range.day, range.toDay))
@@ -158,6 +162,7 @@
 	};
 
 	const startDrag = (event: PointerEvent, day: number, row: number) => {
+		if (!ready) return;
 		// Outside `draw`, touch keeps scrolling the page and blocks one slot at a time.
 		if (event.button !== 0 || (event.pointerType === 'touch' && mode !== 'draw')) return;
 		drag = { day, row, toDay: day, toRow: row };
@@ -173,6 +178,7 @@
 		if (!drag) return;
 		const range = drag;
 		drag = null;
+		if (!ready) return;
 		if (range.day === range.toDay && range.row === range.toRow) return; // A click follows.
 		hovered = null;
 		onBlock(slotsIn(range), !isBlocked(range.day, range.row));
@@ -237,7 +243,7 @@
 					: single
 						? t('planner.grid.dayLabel', { day: t(`timetable.days.${shownDays[0].day}`) })
 						: t('planner.grid.label')}
-				aria-busy={planner.updating}
+				aria-busy={planner.updating || planner.status === 'loading'}
 				class="flex flex-1 flex-col"
 			>
 				{#if !single}
@@ -258,6 +264,7 @@
 									type="button"
 									class={[heading, 'w-full text-base font-semibold tracking-snug']}
 									aria-label={t('planner.grid.column', { day: t(`timetable.days.${day}`) })}
+									aria-disabled={!ready}
 									onpointerenter={hover(columnRange(d))}
 									onpointerleave={hover(null)}
 									onclick={() => toggle(slotsIn(columnRange(d)))}
@@ -284,6 +291,7 @@
 										type="button"
 										class={[heading, 'w-full text-sm font-medium text-ink-muted']}
 										aria-label={t('planner.grid.row', { time })}
+										aria-disabled={!ready}
 										onpointerenter={hover(rowRange(r))}
 										onpointerleave={hover(null)}
 										onclick={() => toggle(slotsIn(rowRange(r)))}
@@ -311,6 +319,7 @@
 											]}
 											tabindex={tabStop.day === d && tabStop.row === r ? 0 : -1}
 											aria-pressed={isBlocked(d, r)}
+											aria-disabled={!ready}
 											aria-label={t('planner.grid.slot', { day: t(`timetable.days.${day}`), time })}
 											onpointerdown={(event) => startDrag(event, d, r)}
 											onpointerenter={hover({ day: d, row: r, toDay: d, toRow: r })}

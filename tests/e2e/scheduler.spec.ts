@@ -47,6 +47,25 @@ test('explains a blocked course and frees its hours', async ({ page }) => {
 	);
 });
 
+test('ends a blocked day at the last row shown', async ({ page }) => {
+	await page.goto('/');
+	await page.getByRole('button', { name: 'Block all of Wednesday' }).click();
+	const area = page.locator('.area.blocked');
+	const bottomOf = async (locator: typeof area) => {
+		const box = await locator.boundingBox();
+		return box ? box.y + box.height : NaN;
+	};
+	const endsWith = async (time: string) => {
+		const slot = page.getByRole('button', { name: `Block Wednesday ${time}` });
+		await expect
+			.poll(async () => Math.abs((await bottomOf(area)) - (await bottomOf(slot))))
+			.toBeLessThan(6);
+	};
+	await endsWith('17:40');
+	await page.getByRole('switch', { name: 'Show evenings' }).click();
+	await endsWith('22:40');
+});
+
 test('blocks a range of slots by dragging, and one with the keyboard', async ({ page }) => {
 	await page.goto('/');
 	const slot = (name: string) => page.getByRole('button', { name: `Block ${name}` });

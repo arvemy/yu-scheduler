@@ -1,8 +1,14 @@
 import { normalizeCode, orConnectionsFromGroups } from '#lib/scheduler/selection.js';
-import type { CatalogData, CourseMeta, SavedSchedule, Schedule } from '#lib/types/index.js';
+import type {
+	BlockedHour,
+	CatalogData,
+	CourseMeta,
+	SavedSchedule,
+	Schedule
+} from '#lib/types/index.js';
 import type { CourseColor } from '#lib/utils/colors.js';
-import { meetingRows, mergeMeetings, WEEKDAYS } from './meetings.js';
-import { assignUnitColors, toUnits } from './units.js';
+import { meetingRows, mergeMeetings, slotKey, WEEKDAYS } from './meetings.js';
+import { assignUnitColors, toUnits, type Unit } from './units.js';
 
 export const savedPlan = ({ scheduleData, activeScheduleIndex }: SavedSchedule): Schedule | null =>
 	scheduleData.schedules[activeScheduleIndex] ?? scheduleData.schedules[0] ?? null;
@@ -14,12 +20,40 @@ export const scheduleKey = (schedule: Schedule | null | undefined): string =>
 		.sort()
 		.join('::');
 
+const savedUnits = ({ selectedCourses, courseOptionGroups }: SavedSchedule): Unit[] =>
+	toUnits(selectedCourses, orConnectionsFromGroups(courseOptionGroups));
+
+const planKey = (
+	schedule: Schedule | null,
+	units: readonly Unit[],
+	blocked: readonly BlockedHour[]
+): string =>
+	JSON.stringify([
+		scheduleKey(schedule),
+		units.map((unit) => [...unit].sort().join('|')).sort(),
+		[...new Set(blocked.map(slotKey))].sort()
+	]);
+
+/** Whether loading the saved schedule would bring back what is on screen: the same
+ * sections, courses and alternatives, and blocked hours. */
+export const isSavedCopy = (
+	saved: SavedSchedule,
+	now: {
+		term: string | null;
+		schedule: Schedule | null;
+		units: readonly Unit[];
+		blocked: readonly BlockedHour[];
+	}
+): boolean =>
+	saved.term === now.term &&
+	planKey(savedPlan(saved), savedUnits(saved), saved.blockedHours) ===
+		planKey(now.schedule, now.units, now.blocked);
+
 /** The colours a saved schedule gets when it is loaded, given the term's current ones. */
 export const savedColors = (
-	{ selectedCourses, courseOptionGroups }: SavedSchedule,
+	saved: SavedSchedule,
 	current: Readonly<Record<string, CourseColor>>
-): Record<string, CourseColor> =>
-	assignUnitColors(toUnits(selectedCourses, orConnectionsFromGroups(courseOptionGroups)), current);
+): Record<string, CourseColor> => assignUnitColors(savedUnits(saved), current);
 
 export const courseMetaOf = (catalog: CatalogData): Record<string, CourseMeta> =>
 	Object.fromEntries(

@@ -94,7 +94,7 @@
 			<button
 				type="button"
 				class="btn btn-lg btn-secondary"
-				disabled={own.length === TIME_SLOTS.length}
+				disabled={planner.status !== 'ready' || own.length === TIME_SLOTS.length}
 				onclick={() => block(wholeDay, true)}
 			>
 				{t('planner.block.allDay')}

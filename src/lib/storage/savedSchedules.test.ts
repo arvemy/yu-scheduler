@@ -82,8 +82,14 @@ describe('saved schedule storage', () => {
 		const added = addSavedSchedule({ ...entry, name: 'New' }, old.id);
 		expect(getSavedSchedules().map(({ name }) => name)).toEqual(['New']);
 
-		removeSavedSchedules([added.id]);
-		restoreSavedSchedules([old]);
+		const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+			throw new DOMException('full', 'QuotaExceededError');
+		});
+		expect(() => restoreSavedSchedules([old], added.id)).toThrow();
+		expect(getSavedSchedules()).toEqual([added]);
+		setItem.mockRestore();
+
+		restoreSavedSchedules([old], added.id);
 		restoreSavedSchedules([old]);
 		expect(getSavedSchedules()).toEqual([old]);
 	});

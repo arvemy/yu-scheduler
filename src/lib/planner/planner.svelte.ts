@@ -38,6 +38,14 @@ interface Selection {
 
 type Colors = Record<string, CourseColor>;
 
+/** A saved schedule to show once its term has loaded, and who to tell when it is shown */
+interface Opening {
+	saved: SavedSchedule;
+	onOpened: (undo: () => void) => void;
+	/** The term to go back to */
+	from: string | null;
+}
+
 const EMPTY: Selection = { units: [], choices: {}, blocked: [] };
 /** Lets quick changes, such as blocking several hours, settle into one request. */
 const GENERATE_DELAY_MS = 150;
@@ -112,6 +120,8 @@ export class Planner {
 	/** Courses of the schedule on screen that can't be drawn on the week. */
 	untimed = $derived(untimedSections(this.schedule));
 
+	/** Kept when its term fails to load, so that trying again still opens it. */
+	#opening: Opening | null = null;
 	#load = 0;
 	#timer: ReturnType<typeof setTimeout> | undefined;
 	#request: CancelablePromise<ScheduleData> | null = null;
@@ -125,7 +135,7 @@ export class Planner {
 			this.status = 'error';
 			return;
 		}
-		await this.selectTerm(this.term ?? getLatestTerm(this.terms));
+		await this.selectTerm(this.term ?? getLatestTerm(this.terms), this.#opening);
 	}
 
 	destroy(): void {
@@ -134,7 +144,8 @@ export class Planner {
 	}
 
 	/** Open a term with the selection stored for it, or with a saved schedule. */
-	async selectTerm(term: string | null, saved?: SavedSchedule): Promise<void> {
+	async selectTerm(term: string | null, opening: Opening | null = null): Promise<void> {
+		this.#opening = opening;
 		this.#load += 1;
 		const load = this.#load;
 		this.#cancel();
@@ -164,8 +175,12 @@ export class Planner {
 		this.status = 'ready';
 		this.colors = this.term ? loadCourseColors(this.term) : {};
 		this.#restoreProgram();
-		if (saved) this.#applySaved(saved);
-		else this.#restoreSelection();
+		this.#opening = null;
+		if (opening) {
+			const undo = this.#rememberStored(opening);
+			this.#applySaved(opening.saved);
+			opening.onOpened(undo);
+		} else this.#restoreSelection();
 	}
 
 	setProgram(id: string | null): void {
@@ -220,21 +235,26 @@ export class Planner {
 		return undo;
 	}
 
-	/** Replace the selection with a saved schedule. Returns a function that undoes it. */
-	openSaved(saved: SavedSchedule): () => void {
+	/**
+	 * Replace the selection with a saved schedule. `onOpened` gets a function that
+	 * undoes it, once the schedule is shown: its term may have to load first.
+	 */
+	openSaved(saved: SavedSchedule, onOpened: Opening['onOpened']): void {
 		if (saved.term === this.term && this.status === 'ready') {
 			const undo = this.#remember();
 			this.#applySaved(saved);
-			return undo;
+			onOpened(undo);
+			return;
 		}
+		void this.selectTerm(saved.term, { saved, onOpened, from: this.term });
+	}
 
-		// The other term has a selection of its own, which is replaced as well.
-		const from = this.term;
+	/** The term of the saved schedule has a selection of its own, which is replaced. */
+	#rememberStored({ saved, from }: Opening): () => void {
 		const stored = SELECTION_KEYS.map((suffix) => {
 			const key = getTermKey(saved.term, suffix);
 			return [key, readText(key)] as const;
 		});
-		void this.selectTerm(saved.term, saved);
 		return () => {
 			if (this.term !== saved.term) return;
 			for (const [key, value] of stored) storeText(key, value);
@@ -251,7 +271,7 @@ export class Planner {
 			this.#result
 		];
 		return () => {
-			if (this.term !== term) return;
+			if (this.term !== term || this.status !== 'ready') return;
 			this.colors = colors;
 			this.#result = result;
 			this.#index = index;
@@ -288,6 +308,9 @@ export class Planner {
 	}
 
 	#change(next: Partial<Selection>): void {
+		// Until the term has loaded the selection is empty, and storing it would
+		// overwrite the one that is about to be restored.
+		if (this.status !== 'ready') return;
 		this.#selection = { ...this.#selection, ...next };
 		this.colors = assignUnitColors(this.units, this.colors);
 		this.#store();

@@ -63,9 +63,15 @@ export const addSavedSchedule = (
 export const removeSavedSchedules = (ids: readonly string[]): void =>
 	storeSaved(getSavedSchedules().filter(({ id }) => !ids.includes(id)));
 
-/** Bring removed schedules back, even if the list has been filled since. */
-export const restoreSavedSchedules = (schedules: readonly SavedSchedule[]): void => {
-	const current = getSavedSchedules();
+/**
+ * Bring removed schedules back, even if the list has been filled since. `insteadOf`
+ * is removed in the same write, so that a failure leaves the list as it was.
+ */
+export const restoreSavedSchedules = (
+	schedules: readonly SavedSchedule[],
+	insteadOf?: string
+): void => {
+	const current = getSavedSchedules().filter(({ id }) => id !== insteadOf);
 	const missing = schedules.filter(({ id }) => !current.some((saved) => saved.id === id));
 	storeSaved([...current, ...missing]);
 };

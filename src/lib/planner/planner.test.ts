@@ -5,6 +5,7 @@ const session = (Day: string | null, start: string | null, end: string | null, S
 	({ Day, 'Start Time': start, 'End Time': end, Section }) satisfies SessionData;
 
 const TERM = '2025-2026 Fall';
+const SLOT = '08:40-09:30';
 const data: Record<string, SessionData[]> = {
 	'A 1': [
 		session('Monday', '08:40', '09:30', '1'),
@@ -17,9 +18,10 @@ const data: Record<string, SessionData[]> = {
 	'E 1': [session(null, null, null, '1'), session(null, null, null, '2')]
 };
 
+const loadTermData = vi.fn((term: string) => Promise.resolve({ term, data }));
 vi.mock('#lib/scheduler/api.js', () => ({
 	listTerms: () => Promise.resolve([TERM]),
-	loadTermData: () => Promise.resolve({ term: TERM, data }),
+	loadTermData: (term: string) => loadTermData(term),
 	loadCatalog: () => Promise.resolve({ academic_year: '', courses: {}, programs: [] })
 }));
 // The real engine, without the worker around it.
@@ -127,7 +129,8 @@ describe('Planner', () => {
 			activeScheduleIndex: 0,
 			savedAt: 1
 		};
-		const undo = planner.openSaved(saved);
+		let undo = () => {};
+		planner.openSaved(saved, (fn) => (undo = fn));
 		await settle(planner);
 		expect(planner.courses).toEqual(['B 1']);
 		expect(planner.blocked).toHaveLength(1);
@@ -137,5 +140,49 @@ describe('Planner', () => {
 		await settle(planner);
 		expect(planner.courses).toEqual(['A 1', 'B 1']);
 		expect(planner.blocked).toEqual([]);
+	});
+
+	it('ignores changes until the stored selection is restored', async () => {
+		await start({ selectedCourses: ['A 1'], blockedHours: [{ day: 'Monday', slot: SLOT }] });
+		const planner = new Planner();
+		const started = planner.selectTerm(TERM);
+		expect(planner.status).toBe('loading');
+		planner.setBlocked([{ day: 'Friday', slot: SLOT }], true);
+		await started;
+		expect(planner.courses).toEqual(['A 1']);
+		expect(planner.blocked).toEqual([{ day: 'Monday', slot: SLOT }]);
+	});
+
+	it('opens a saved schedule of another term once that term loads', async () => {
+		const planner = await start({ selectedCourses: ['A 1'] });
+		const other = '2025-2026 Spring';
+		localStorage.setItem(`yuScheduler:${other}:selectedCourses`, '["C 1"]');
+		const saved = {
+			id: 's',
+			name: 'Plan',
+			term: other,
+			selectedCourses: ['B 1'],
+			scheduleData: planner.result!,
+			blockedHours: [],
+			activeScheduleIndex: 0,
+			savedAt: 1
+		};
+		const onOpened = vi.fn<(undo: () => void) => void>();
+		loadTermData.mockRejectedValueOnce(new Error('offline'));
+		planner.openSaved(saved, onOpened);
+		await vi.waitFor(() => expect(planner.status).toBe('error'));
+		expect(onOpened).not.toHaveBeenCalled();
+
+		await planner.start();
+		expect(onOpened).toHaveBeenCalledOnce();
+		expect(planner.term).toBe(other);
+		expect(planner.courses).toEqual(['B 1']);
+
+		onOpened.mock.calls[0][0]();
+		await vi.waitFor(() => expect(planner.status).toBe('ready'));
+		expect(planner.term).toBe(TERM);
+		expect(planner.courses).toEqual(['A 1']);
+		await planner.selectTerm(other);
+		expect(planner.courses).toEqual(['C 1']);
 	});
 });

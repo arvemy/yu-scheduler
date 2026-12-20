@@ -167,7 +167,10 @@
 {:else if view === 'program'}
 	<ProgramPage {planner} onBack={closePage} />
 {:else if view === 'block'}
-	<BlockPage {workspace} bind:day={day.get, day.set} week={tablet.current} onBack={closePage} />
+	<!-- It starts from the hours that are blocked, so it starts over when they load. -->
+	{#key planner.status}
+		<BlockPage {workspace} bind:day={day.get, day.set} week={tablet.current} onBack={closePage} />
+	{/key}
 {:else if view === 'saved' && !tablet.current}
 	{@render savedSchedules(true, () => true, closePage)}
 {:else if !tablet.current}

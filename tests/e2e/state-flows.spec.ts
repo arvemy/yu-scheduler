@@ -137,6 +137,40 @@ test('a loaded saved schedule replaces the selection until it is undone', async 
 	await expect(page.getByRole('button', { name: 'Remove MATH 101' })).toHaveCount(0);
 });
 
+test('a schedule counts as saved only with the same blocked hours', async ({ page }) => {
+	await page.goto('/');
+	await addCourse(page, 'math', /MATH 101/);
+	await save(page, 'Plan A');
+
+	const friday = page.getByRole('button', { name: 'Block Friday 08:40' });
+	await friday.click();
+	await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeEnabled();
+	await expect(classBlock(page, 'MATH 101')).toBeVisible();
+	await friday.click();
+	await expect(page.getByRole('button', { name: 'Saved', exact: true })).toBeVisible();
+});
+
+test('blocking while the term loads keeps what was stored', async ({ page }) => {
+	await page.goto('/');
+	await addCourse(page, 'math', /MATH 101/);
+	await expect(classBlock(page, 'MATH 101')).toBeVisible();
+
+	let release = () => {};
+	const held = new Promise<void>((resolve) => (release = resolve));
+	await page.route('**/data/terms/2025-2026_fall.json', async (route) => {
+		await held;
+		await route.fallback();
+	});
+	await page.reload();
+	await expect(page.getByRole('button', { name: 'Term: Fall 2025–2026' })).toBeVisible();
+	const friday = page.getByRole('button', { name: 'Block Friday 08:40' });
+	await expect(friday).toHaveAttribute('aria-disabled', 'true');
+	await friday.click({ force: true });
+	release();
+	await expect(classBlock(page, 'MATH 101')).toBeVisible();
+	await expect(friday).toHaveAttribute('aria-pressed', 'false');
+});
+
 test('undoing a schedule from another term brings both terms back', async ({ page }) => {
 	await mockTwoTerms(page);
 	await seedSaved(page, ['Autumn']);

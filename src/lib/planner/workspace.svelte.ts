@@ -26,7 +26,7 @@ import {
 	type Meeting
 } from './meetings.js';
 import type { Planner } from './planner.svelte.js';
-import { savedPlan, scheduleKey } from './saved.js';
+import { isSavedCopy } from './saved.js';
 import { courseTitle, localizedTitle } from './titles.js';
 import { fromUnits } from './units.js';
 import { weekClasses } from './week.js';
@@ -128,14 +128,12 @@ export class Workspace {
 
 	saved = $state.raw(getSavedSchedules());
 
-	/** The saved copy of the schedule on screen, if there is one */
+	/** The saved copy of the schedule and the choices on screen, if there is one */
 	savedCopy = $derived.by(() => {
-		const { schedule, term } = this.planner;
-		const key = scheduleKey(schedule);
-		if (!key) return null;
-		return (
-			this.saved.find((item) => item.term === term && scheduleKey(savedPlan(item)) === key) ?? null
-		);
+		const { schedule, term, units, blocked } = this.planner;
+		if (!schedule) return null;
+		const now = { schedule, term, units, blocked };
+		return this.saved.find((item) => isSavedCopy(item, now)) ?? null;
 	});
 
 	refreshSaved(): void {
@@ -164,12 +162,7 @@ export class Workspace {
 			if (replace) {
 				toast.success(t('planner.saved.done'), {
 					description: t('planner.saved.doneReplaced', { name, replaced: replace.name }),
-					...undoable(() =>
-						this.#changeSaved(() => {
-							removeSavedSchedules([added.id]);
-							restoreSavedSchedules([replace]);
-						})
-					)
+					...undoable(() => this.#changeSaved(() => restoreSavedSchedules([replace], added.id)))
 				});
 			} else {
 				toast.success(t('planner.saved.done'), {
@@ -188,11 +181,12 @@ export class Workspace {
 	}
 
 	load(item: SavedSchedule): void {
-		const undo = this.planner.openSaved(item);
-		toast.success(t('planner.saved.loaded'), {
-			description: t('planner.saved.loadedDetail', { name: item.name }),
-			...undoable(undo)
-		});
+		this.planner.openSaved(item, (undo) =>
+			toast.success(t('planner.saved.loaded'), {
+				description: t('planner.saved.loadedDetail', { name: item.name }),
+				...undoable(undo)
+			})
+		);
 	}
 
 	rename(item: SavedSchedule, name: string): void {
