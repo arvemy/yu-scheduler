@@ -85,7 +85,7 @@
 				</p>
 				<div class="flex h-56 flex-col overflow-y-auto">
 					{#each oldest as schedule (schedule.id)}
-						{@const chosen = schedule.id === replaceId}
+						{const chosen = $derived(schedule.id === replaceId)}
 						<label
 							class="menu-item relative min-h-14 shrink-0 hover:bg-canvas has-focus-visible:shadow-focus"
 							data-checked={chosen ? '' : undefined}

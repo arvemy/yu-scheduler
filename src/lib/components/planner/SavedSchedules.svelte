@@ -191,7 +191,7 @@
 		{:else}
 			<ul class={['grid', page ? 'gap-3' : 'grid-cols-2 gap-4']}>
 				{#each shown as schedule (schedule.id)}
-					{@const colors = savedColors(schedule, termColors)}
+					{const colors = $derived(savedColors(schedule, termColors))}
 					<SavedCard
 						saved={schedule}
 						{meta}
@@ -256,7 +256,7 @@
 	role={confirming ? 'alertdialog' : 'dialog'}
 >
 	{#if view.kind === 'options'}
-		{@const { schedule } = view}
+		{const { schedule } = $derived(view)}
 		<div class="flex flex-col gap-0.5">
 			<button
 				type="button"

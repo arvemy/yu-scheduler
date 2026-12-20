@@ -29,7 +29,7 @@
 
 <div role="group" aria-label={t('planner.grid.days')} class="flex shrink-0 gap-1.5 px-4 pb-3">
 	{#each tabs as { name, courses }, i (name)}
-		{@const active = i === day}
+		{const active = $derived(i === day)}
 		<button
 			type="button"
 			class={[

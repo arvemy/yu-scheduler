@@ -7,3 +7,11 @@ allowBuilds:
   esbuild: true
   sharp: false
   workerd: true
+
+# Cloudflare SDK 5.2 uses formdata-node 4, which pulls in the deprecated
+# node-domexception polyfill. Version 6 uses Node's native DOMException.
+overrides:
+  cloudflare@5.2.0>formdata-node: 6.0.3
+  # bits-ui and svelte-toolbelt still request runed 0.35, which targets
+  # SvelteKit 2. Remove once both dependencies support runed for Kit 3.
+  runed@^0.35.1: 0.38.0

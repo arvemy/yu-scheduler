@@ -38,7 +38,7 @@
 		style:grid-template-rows={`repeat(${rows}, auto)`}
 	>
 		{#each group.courses as course (course.code)}
-			{@const added = selected.includes(course.code)}
+			{const added = $derived(selected.includes(course.code))}
 			<li class="min-w-0">
 				<button
 					type="button"
