@@ -25,4 +25,5 @@ test('Turkish planner renders untranslated titles and opens course-specific OBS 
 	await page.keyboard.press('Escape');
 	await page.getByRole('button', { name: /^Program:/ }).click();
 	await expect(page.getByText('Doktora programları', { exact: true })).toBeVisible();
+	await expect(page.getByText('Sanatta yeterlik programları', { exact: true })).toBeVisible();
 });
