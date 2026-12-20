@@ -6,6 +6,7 @@
 	import { i18n, t } from '#lib/i18n/index.js';
 	import { courseColorStyle } from '#lib/planner/labels.js';
 	import type { Planner } from '#lib/planner/planner.svelte.js';
+	import { courseLink } from '#lib/planner/courseLink.js';
 	import { courseTitle } from '#lib/planner/titles.js';
 	import { regroup } from '#lib/planner/units.js';
 	import CourseRule from './CourseRule.svelte';
@@ -48,10 +49,6 @@
 			detail.items.map(({ course }) => course),
 			detail.info.id
 		);
-	};
-	const obsUrl = (course: string) => {
-		const obs = planner.meta[course]?.obs;
-		return obs?.[i18n.locale] ?? obs?.en ?? obs?.tr;
 	};
 </script>
 
@@ -121,7 +118,7 @@
 						{course}
 						sections={planner.sections[course] ?? []}
 						choice={planner.choices[course] ?? null}
-						obsUrl={obsUrl(course)}
+						source={courseLink(planner.meta[course], i18n.locale)}
 						onChoose={(section) => planner.chooseSection(course, section)}
 					/>
 					<button

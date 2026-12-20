@@ -35,3 +35,33 @@ test('Turkish planner renders untranslated titles and opens course-specific OBS 
 	await expect(page.getByText('Doktora programları', { exact: true })).toBeVisible();
 	await expect(page.getByText('Sanatta yeterlik programları', { exact: true })).toBeVisible();
 });
+
+for (const locale of ['tr', 'en']) {
+	test(`CO-OP credits and curriculum link in ${locale}`, async ({ page }) => {
+		await page.addInitScript((language) => {
+			localStorage.setItem('yuScheduler:welcomeDismissed', 'true');
+			localStorage.setItem('yuScheduler:locale', language);
+		}, locale);
+		await page.route('**/data/terms/index.json', (route) =>
+			route.fulfill({ json: [{ term: '2026-2027 Fall', file: '2026-2027_fall.json' }] })
+		);
+		await page.goto('/');
+		const tr = locale === 'tr';
+		const search = page.getByRole('combobox', {
+			name: tr ? 'Ders kodu veya adıyla ara' : 'Search by course code or name'
+		});
+		await search.fill('SE 4852');
+		const result = page.getByRole('option', { name: /SE 4852/ });
+		await expect(result).toContainText('6 AKTS');
+		await result.click();
+		await search.press('Escape');
+		await page
+			.getByRole('button', { name: tr ? /SE 4852.*Şube seçin/ : /SE 4852.*Choose a section/ })
+			.click();
+		const link = page.getByRole('link', { name: tr ? 'Müfredatta gör' : 'View in curriculum' });
+		await expect(link).toHaveAttribute(
+			'href',
+			'https://feng.yasar.edu.tr/wp-content/uploads/2026/04/YU-COOP_Feng_Ek1.pdf#page=7'
+		);
+	});
+}

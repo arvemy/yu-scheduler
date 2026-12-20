@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { CourseLink } from '#lib/planner/courseLink.js';
 	import { Command, Popover } from 'bits-ui';
 	import { Check, ChevronDown } from '@lucide/svelte';
 	import Modal from '#lib/components/ui/Modal.svelte';
@@ -8,13 +9,13 @@
 	import { meetingsLabel, sectionLabel } from '#lib/planner/labels.js';
 	import { formatSection, type Section } from '#lib/planner/meetings.js';
 	import { normalizeForSearch } from '#lib/utils/search.js';
-	import ObsLink from './ObsLink.svelte';
+	import CourseSource from './CourseSource.svelte';
 
 	let {
 		course,
 		sections,
 		choice,
-		obsUrl,
+		source,
 		touch = false,
 		onChoose
 	}: {
@@ -22,7 +23,7 @@
 		sections: Section[];
 		/** `null` lets the planner use any section */
 		choice: string | null;
-		obsUrl?: string | null;
+		source?: CourseLink | null;
 		/** Choose from a sheet, with larger targets */
 		touch?: boolean;
 		onChoose: (section: string | null) => void;
@@ -113,7 +114,7 @@
 			]}
 			onChange={(value) => onChoose(value === ANY ? null : value)}
 		/>
-		<ObsLink href={obsUrl} />
+		<CourseSource {source} />
 		{#snippet actions()}
 			<button type="button" class="btn btn-primary" onclick={() => (open = false)}>
 				{t('planner.groups.done')}
@@ -169,8 +170,8 @@
 						</Command.Viewport>
 					</Command.List>
 				</Command.Root>
-				{#if obsUrl}
-					<div class="mt-1 shrink-0 border-t border-border pt-1"><ObsLink href={obsUrl} /></div>
+				{#if source}
+					<div class="mt-1 shrink-0 border-t border-border pt-1"><CourseSource {source} /></div>
 				{/if}
 			</Popover.Content>
 		</Popover.Portal>

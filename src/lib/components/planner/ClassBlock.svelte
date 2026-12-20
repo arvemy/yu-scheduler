@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { CourseLink } from '#lib/planner/courseLink.js';
 	import { Popover } from 'bits-ui';
 	import { X } from '@lucide/svelte';
 	import { t } from '#lib/i18n/index.js';
@@ -14,7 +15,7 @@
 		title,
 		section,
 		akts,
-		obsUrl,
+		source,
 		color,
 		meeting,
 		meetings,
@@ -30,7 +31,7 @@
 		title: string;
 		section: string;
 		akts: number | null;
-		obsUrl?: string | null;
+		source?: CourseLink | null;
 		color: CourseColor | undefined;
 		/** The meeting this block stands for */
 		meeting: Meeting;
@@ -107,7 +108,7 @@
 					<ClassMeetings {meetings} />
 				</div>
 				<ClassActions
-					{obsUrl}
+					{source}
 					onBlock={() => {
 						open = false;
 						onBlock?.();

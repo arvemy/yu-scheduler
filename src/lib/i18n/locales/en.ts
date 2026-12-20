@@ -26,6 +26,7 @@ export const en = {
 		noSetTime: 'No set time',
 		section: 'Section {{section}}',
 		sectionShort: 'S{{section}}',
+		viewCurriculum: 'View in curriculum',
 		viewOnObs: 'View course on OBS',
 		loading: 'Loading courses for {{term}}…',
 		header: {

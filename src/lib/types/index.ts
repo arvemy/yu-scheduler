@@ -88,6 +88,8 @@ export interface CourseMeta {
 	akts: number | null;
 	/** Locale-aware OBS Bologna page for the course. */
 	obs?: LocalizedText;
+	/** Official curriculum PDF for courses without an OBS page. */
+	curriculum?: string;
 }
 
 /** A degree program and the set of course codes that belong to it. */

@@ -46471,11 +46471,12 @@
         "tr": "ENDÜSTRİYEL DENEYİM I",
         "en": null
       },
-      "akts": null,
+      "akts": 5,
       "obs": {
         "tr": null,
         "en": null
-      }
+      },
+      "curriculum": "https://feng.yasar.edu.tr/wp-content/uploads/2026/04/YU-COOP_Feng_Ek1.pdf#page=1"
     },
     "COMP 4851": {
       "title": {
@@ -46504,22 +46505,24 @@
         "tr": "ENDÜSTRİYEL DENEYİM I",
         "en": null
       },
-      "akts": null,
+      "akts": 6,
       "obs": {
         "tr": null,
         "en": null
-      }
+      },
+      "curriculum": "https://feng.yasar.edu.tr/wp-content/uploads/2026/04/YU-COOP_Feng_Ek1.pdf#page=2"
     },
     "ESE 4851": {
       "title": {
         "tr": "ENDÜSTRİYEL DENEYİM I",
         "en": null
       },
-      "akts": null,
+      "akts": 6,
       "obs": {
         "tr": null,
         "en": null
-      }
+      },
+      "curriculum": "https://feng.yasar.edu.tr/wp-content/uploads/2026/04/YU-COOP_Feng_Ek1.pdf#page=3"
     },
     "HIST 1120": {
       "title": {
@@ -46548,44 +46551,48 @@
         "tr": "ENDÜSTRİYEL DENEYİM I",
         "en": null
       },
-      "akts": null,
+      "akts": 6,
       "obs": {
         "tr": null,
         "en": null
-      }
+      },
+      "curriculum": "https://feng.yasar.edu.tr/wp-content/uploads/2026/04/YU-COOP_Feng_Ek1.pdf#page=4"
     },
     "INAR 4000": {
       "title": {
         "tr": "İÇ MIMARLIKTA MESLEKI DENEYIM (Co-Op)",
         "en": null
       },
-      "akts": null,
+      "akts": 28,
       "obs": {
         "tr": null,
         "en": null
-      }
+      },
+      "curriculum": "https://inar.yasar.edu.tr/wp-content/uploads/2025/07/10_Ic-Mimarlik-ve-Cevre-Tasarimi-Bolumu_Mufredat_YU_COOP_2025-26_TR.pdf#page=2"
     },
     "LM 4050": {
       "title": {
         "tr": "SEKTÖR DENEYİMİ",
         "en": null
       },
-      "akts": null,
+      "akts": 10,
       "obs": {
         "tr": null,
         "en": null
-      }
+      },
+      "curriculum": "https://lm.yasar.edu.tr/wp-content/uploads/2026/06/LM-COOP-Mufredati-Guncel-12.05.2026.pdf#page=1"
     },
     "LM 4055": {
       "title": {
         "tr": "CO-OP BİTİRME PROJESİ - I",
         "en": null
       },
-      "akts": null,
+      "akts": 7,
       "obs": {
         "tr": null,
         "en": null
-      }
+      },
+      "curriculum": "https://lm.yasar.edu.tr/wp-content/uploads/2026/06/LM-COOP-Mufredati-Guncel-12.05.2026.pdf#page=1"
     },
     "MBBP 2113": {
       "title": {
@@ -46603,11 +46610,12 @@
         "tr": "ENDÜSTRİYEL DENEYİM I",
         "en": null
       },
-      "akts": null,
+      "akts": 6,
       "obs": {
         "tr": null,
         "en": null
-      }
+      },
+      "curriculum": "https://feng.yasar.edu.tr/wp-content/uploads/2026/04/YU-COOP_Feng_Ek1.pdf#page=5"
     },
     "MOTP 1113": {
       "title": {
@@ -46768,22 +46776,24 @@
         "tr": "ENDÜSTRİYEL DENEYİM I",
         "en": null
       },
-      "akts": null,
+      "akts": 6,
       "obs": {
         "tr": null,
         "en": null
-      }
+      },
+      "curriculum": "https://feng.yasar.edu.tr/wp-content/uploads/2026/04/YU-COOP_Feng_Ek1.pdf#page=7"
     },
     "SE 4852": {
       "title": {
         "tr": "ENDÜSTRİYEL DENEYİM II",
         "en": null
       },
-      "akts": null,
+      "akts": 6,
       "obs": {
         "tr": null,
         "en": null
-      }
+      },
+      "curriculum": "https://feng.yasar.edu.tr/wp-content/uploads/2026/04/YU-COOP_Feng_Ek1.pdf#page=7"
     },
     "TURK 1120": {
       "title": {

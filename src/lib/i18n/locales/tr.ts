@@ -26,6 +26,7 @@ export const tr = {
 		noSetTime: 'Saati belirlenmemiş',
 		section: 'Şube {{section}}',
 		sectionShort: 'Ş{{section}}',
+		viewCurriculum: 'Müfredatta gör',
 		viewOnObs: 'Dersi OBS’de gör',
 		loading: '{{term}} dersleri yükleniyor…',
 		header: {

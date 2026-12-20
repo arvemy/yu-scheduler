@@ -353,7 +353,7 @@
 							title={item.title}
 							section={item.section}
 							akts={item.akts}
-							obsUrl={item.obsUrl}
+							source={item.source}
 							meeting={item.meeting}
 							meetings={item.meetings}
 							rows={item.span}

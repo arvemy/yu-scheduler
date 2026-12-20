@@ -191,3 +191,27 @@ def test_empty_obs_detail_record_keeps_grid_credits(tmp_path):
     courses = {"MRRP 2033": {"title": {"tr": "YAPIM DETAYLARI"}}}
     supplement(courses, [], tmp_path)
     assert courses["MRRP 2033"] == {"title": {"tr": "YAPIM DETAYLARI"}, "akts": 4}
+
+
+def test_curriculum_overrides_fill_only_missing_fields_in_their_year(tmp_path):
+    from yu_data.scheduler_export import apply_overrides
+
+    url = "https://feng.yasar.edu.tr/example.pdf#page=1"
+    path = tmp_path / "course-overrides.json"
+    path.write_text(json.dumps({"2026-2027": {
+        code: {"akts": 5, "curriculum": url}
+        for code in ["CE  4851", "X 1", "X 2", "X 3"]
+    }}))
+    courses = {
+        "CE 4851": {"akts": None, "obs": {"tr": None, "en": None}},
+        "X 1": {"akts": 0, "obs": {"en": "obs-link"}},
+        "X 2": {"akts": 7},
+    }
+    apply_overrides({"academic_year": "2025-2026", "courses": courses}, path)
+    assert courses["CE 4851"]["akts"] is None
+    apply_overrides({"academic_year": "2026-2027", "courses": courses}, path)
+    assert courses["CE 4851"]["akts"] == 5
+    assert courses["CE 4851"]["curriculum"] == url
+    assert courses["X 1"] == {"akts": 0, "obs": {"en": "obs-link"}}
+    assert courses["X 2"] == {"akts": 7, "curriculum": url}
+    assert "X 3" not in courses

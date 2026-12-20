@@ -34,6 +34,19 @@ describe('a schedule on the week', () => {
 		expect(untimedSections(null)).toEqual([]);
 	});
 
+	it('prefers OBS in either language over the curriculum PDF', () => {
+		const course = { title: { en: 'CO-OP', tr: null }, akts: 6, curriculum: 'course.pdf#page=7' };
+		expect(weekClasses(schedule, { 'A 1': course }, 'tr')[0].source).toEqual({
+			kind: 'curriculum',
+			href: course.curriculum
+		});
+		const updated = { ...course, obs: { en: 'obs-en', tr: null } };
+		expect(weekClasses(schedule, { 'A 1': updated }, 'tr')[0].source).toEqual({
+			kind: 'obs',
+			href: 'obs-en'
+		});
+	});
+
 	it('only grows for evening and weekend classes', () => {
 		const at = (day: string, end: number) => ({ day, start: end - 50, end, rooms: [] });
 		expect(gridSize([at('Monday', 1110)])).toEqual({ days: 5, rows: 10 });

@@ -175,10 +175,27 @@ def enrich(catalog: dict, cache: Path) -> None:
     catalog["programs"].extend(slim["programs"])
     for code, course in slim["courses"].items():
         current = courses.get(code, {})
-        if current.get("akts") is None and not any((current.get("obs") or {}).values()):
+        if (current.get("akts") is None or current.get("curriculum")) and not any(
+            (current.get("obs") or {}).values()
+        ):
             courses[code] = course
 
     resolve_links(courses, cache)
+
+
+def apply_overrides(catalog: dict, path: Path) -> None:
+    """Only supplement existing records in the specified academic year."""
+    if not path.is_file():
+        return
+    overrides = json.loads(path.read_text(encoding="utf-8"))
+    for code, source in overrides.get(catalog.get("academic_year"), {}).items():
+        course = catalog["courses"].get(normalize_ws(code))
+        if course is None:
+            continue
+        if course.get("akts") is None:
+            course["akts"] = source["akts"]
+        if not any((course.get("obs") or {}).values()):
+            course["curriculum"] = source["curriculum"]
 
 
 def course_links(args: argparse.Namespace) -> int:
@@ -202,6 +219,7 @@ def course_links(args: argparse.Namespace) -> int:
         ])
         status = result.returncode
     enrich(catalog, cache)
+    apply_overrides(catalog, Path("data/course-overrides.json"))
     tmp = path.with_suffix(".json.tmp")
     tmp.write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     tmp.replace(path)
@@ -277,6 +295,7 @@ def run(args: argparse.Namespace) -> int:
             add_titles(slim, extract_text(pdf), previous)
         missing = {k: v for k, v in slim["courses"].items() if k not in known}
         supplement(missing, catalog["programs"], cwd / "dist" / "obs" / year)
+    apply_overrides(slim, cwd / "data" / "course-overrides.json")
     write_json(output, slim)
 
     print(

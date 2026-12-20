@@ -21,7 +21,7 @@
 	<ClassMeetings meetings={item.meetings} />
 	<div>
 		<ClassActions
-			obsUrl={item.obsUrl}
+			source={item.source}
 			onBlock={() => {
 				open = false;
 				onBlock();

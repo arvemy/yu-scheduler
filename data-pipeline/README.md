@@ -147,3 +147,15 @@ Tests run fully offline against saved fixtures in `tests/fixtures/`.
 ## License
 
 MIT License. See [LICENSE](LICENSE).
+
+### Course credits from published curricula
+
+`data/course-overrides.json` is keyed by academic year and normalized course
+code. Each entry supplies a credit value and the official PDF page. The
+exporter applies these after OBS and the term PDF. It fills only missing
+fields on existing courses. The planner prefers an OBS link in either
+language over a curriculum link.
+
+For 2026–2027 the engineering and logistics entries come from the 2026
+YU-COOP tables. INAR 4000 uses the 2025–2026 interior architecture curriculum
+(page 2). Review the original tables before adding entries for another year.

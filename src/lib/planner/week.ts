@@ -11,6 +11,7 @@ import {
 	WEEKDAYS,
 	type Meeting
 } from './meetings.js';
+import { courseLink, type CourseLink } from './courseLink.js';
 import { courseTitle } from './titles.js';
 
 /** A class drawn on the week, on screen and in the downloaded image. */
@@ -20,7 +21,7 @@ export interface WeekClass {
 	section: string;
 	title: string;
 	akts: number | null;
-	obsUrl: string | null;
+	source: CourseLink | null;
 	/** The meeting this block stands for */
 	meeting: Meeting;
 	/** Every meeting of the section */
@@ -51,7 +52,7 @@ export const weekClasses = (
 			section,
 			title: courseTitle(info, locale),
 			akts: info?.akts ?? null,
-			obsUrl: info?.obs?.[locale] ?? info?.obs?.en ?? info?.obs?.tr ?? null,
+			source: courseLink(info, locale),
 			meeting,
 			meetings,
 			day: DAYS_OF_WEEK.indexOf(meeting.day),
