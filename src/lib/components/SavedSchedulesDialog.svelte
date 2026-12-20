@@ -344,7 +344,7 @@
 		gap: var(--space-xs);
 		margin: 0;
 		padding: var(--space-sm) var(--space-md);
-		background: rgba(25, 118, 210, 0.08);
+		background: color-mix(in srgb, var(--color-primary) 8%, transparent);
 		border-radius: var(--radius-sm);
 		font-size: 13px;
 		color: var(--ink-muted);

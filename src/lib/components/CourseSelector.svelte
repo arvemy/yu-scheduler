@@ -1778,7 +1778,7 @@
 		padding: 6px 10px;
 		border: 1.5px solid var(--primary);
 		border-radius: var(--radius-md);
-		background: rgba(25, 118, 210, 0.08);
+		background: color-mix(in srgb, var(--color-primary) 8%, transparent);
 		/* primary-dark for AA contrast (4.5:1) of the chip label on the tint. */
 		color: var(--primary-dark);
 		font-size: 13px;
@@ -1826,7 +1826,7 @@
 	}
 
 	:global(.chip-remove:hover) {
-		background: rgba(25, 118, 210, 0.12);
+		background: color-mix(in srgb, var(--color-primary) 12%, transparent);
 	}
 
 	:global(.chip-remove:focus-visible) {
@@ -1882,7 +1882,7 @@
 
 	.chip-obs:hover {
 		opacity: 1;
-		background: rgba(25, 118, 210, 0.12);
+		background: color-mix(in srgb, var(--color-primary) 12%, transparent);
 	}
 
 	.chip-obs:focus-visible {

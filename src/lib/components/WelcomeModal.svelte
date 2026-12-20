@@ -255,8 +255,8 @@
 
 	/* Latest Updates Section */
 	.updates-section {
-		background: rgba(25, 118, 210, 0.04);
-		border: 1px solid rgba(25, 118, 210, 0.2);
+		background: color-mix(in srgb, var(--color-primary) 4%, transparent);
+		border: 1px solid color-mix(in srgb, var(--color-primary) 20%, transparent);
 		border-radius: var(--radius-md);
 		padding: var(--space-md);
 	}

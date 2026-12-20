@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { colorForCourse } from './colors';
+import { assignCourseColors, colorForCourse, COURSE_COLORS } from './colors';
 
 describe('colorForCourse', () => {
 	it('should generate distinct hues for similar course codes', () => {
@@ -53,5 +53,25 @@ describe('colorForCourse', () => {
 			const color = colorForCourse(`COURSE ${i}`);
 			expect(whiteContrast(color)).toBeGreaterThanOrEqual(4.5);
 		}
+	});
+});
+
+describe('assignCourseColors', () => {
+	const codes = Array.from({ length: 10 }, (_, i) => `COMP ${i}`);
+
+	it('gives eight courses eight different colours', () => {
+		const colors = assignCourseColors(codes.slice(0, 8));
+		expect(new Set(Object.values(colors)).size).toBe(COURSE_COLORS.length);
+	});
+
+	it('repeats the least used colours after the eighth course', () => {
+		const colors = assignCourseColors(codes);
+		expect([colors['COMP 8'], colors['COMP 9']]).toEqual(['blue', 'green']);
+	});
+
+	it('keeps colours when courses are added, removed or reordered', () => {
+		const before = assignCourseColors(['A', 'B', 'C']);
+		const after = assignCourseColors(['D', 'C', 'B'], before);
+		expect(after).toEqual({ B: before.B, C: before.C, D: before.A });
 	});
 });

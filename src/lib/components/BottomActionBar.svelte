@@ -192,7 +192,7 @@
 	:global(.fab-btn.primary:hover:not(:disabled)) {
 		background: var(--primary-dark);
 		transform: translateY(-1px);
-		box-shadow: 0 4px 12px rgba(25, 118, 210, 0.3);
+		box-shadow: 0 4px 12px color-mix(in srgb, var(--color-primary) 30%, transparent);
 	}
 
 	:global(.fab-btn.outlined) {

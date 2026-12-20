@@ -271,6 +271,7 @@ export const en = {
 	common: {
 		cancel: 'Cancel',
 		close: 'Close',
+		clear: 'Clear',
 		save: 'Save',
 		delete: 'Delete',
 		edit: 'Edit',
