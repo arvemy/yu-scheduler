@@ -1,4 +1,4 @@
-import type { BlockedHour, SavedSchedule, ScheduleData } from '#lib/types/index.js';
+import type { SavedSchedule } from '#lib/types/index.js';
 import {
 	parseStoredJson,
 	storeJson,
@@ -34,97 +34,15 @@ export const getSavedSchedules = (): SavedSchedule[] => {
 	return result.data.sort((a, b) => b.savedAt - a.savedAt);
 };
 
-export const saveSchedule = (
-	name: string,
-	term: string,
-	selectedCourses: string[],
-	scheduleData: ScheduleData,
-	blockedHours: BlockedHour[],
-	activeScheduleIndex: number = 0,
-	courseOptionGroups?: string[][]
-): SavedSchedule => {
-	const scheduleToSave = scheduleData.schedules[activeScheduleIndex];
-	const newScheduleData: ScheduleData = {
-		...scheduleData,
-		schedules: scheduleToSave ? [scheduleToSave] : []
-	};
-
-	const newSchedule: SavedSchedule = {
-		id: generateId(),
-		name: name.trim() || `Schedule ${new Date().toLocaleDateString()}`,
-		term,
-		selectedCourses: [...selectedCourses],
-		...(courseOptionGroups && courseOptionGroups.length ? { courseOptionGroups } : {}),
-		scheduleData: JSON.parse(JSON.stringify(newScheduleData)),
-		blockedHours: [...blockedHours],
-		activeScheduleIndex: 0,
-		savedAt: Date.now()
-	};
-
-	const existingSchedules = getSavedSchedules();
-	const updatedSchedules = [newSchedule, ...existingSchedules];
-	const trimmedSchedules = updatedSchedules.slice(0, MAX_SAVED_SCHEDULES);
-	if (!storeJson(STORAGE_KEY, trimmedSchedules)) {
-		throw new Error('Failed to save schedule. Storage might be full.');
-	}
-	return newSchedule;
-};
-
-export const deleteSavedSchedule = (id: string): void => {
-	const existingSchedules = getSavedSchedules();
-	const filteredSchedules = existingSchedules.filter((schedule) => schedule.id !== id);
-	if (!storeJson(STORAGE_KEY, filteredSchedules)) {
-		throw new Error('Failed to delete schedule.');
-	}
-};
-
 export const renameSavedSchedule = (id: string, newName: string): void => {
 	const existingSchedules = getSavedSchedules();
 	const schedule = existingSchedules.find((entry) => entry.id === id);
 	if (!schedule) {
-		throw new Error('errors.scheduleNotFound');
+		throw new Error('Schedule not found.');
 	}
 	schedule.name = newName.trim() || schedule.name;
 	if (!storeJson(STORAGE_KEY, existingSchedules)) {
-		throw new Error('errors.failedToRenameSchedule');
-	}
-};
-
-export const checkStorageAvailability = (): { available: boolean; error?: string } => {
-	try {
-		const testKey = STORAGE_KEYS.STORAGE_TEST;
-		localStorage.setItem(testKey, 'test');
-		localStorage.removeItem(testKey);
-		return { available: true };
-	} catch (error) {
-		if (error && typeof error === 'object' && 'name' in error) {
-			const name = String((error as { name?: unknown }).name);
-			return {
-				available: false,
-				error:
-					name === 'QuotaExceededError'
-						? 'errors.storageQuotaExceeded'
-						: 'errors.storageNotAvailable'
-			};
-		}
-		return { available: false, error: 'errors.unknownStorageError' };
-	}
-};
-
-export const getStorageUsage = (): number => {
-	try {
-		const stored = localStorage.getItem(STORAGE_KEY);
-		return stored ? new Blob([stored]).size : 0;
-	} catch {
-		return 0;
-	}
-};
-
-export const clearAllSavedSchedules = (): void => {
-	try {
-		localStorage.removeItem(STORAGE_KEY);
-	} catch {
-		throw new Error('Failed to clear saved schedules.');
+		throw new Error('Failed to rename schedule.');
 	}
 };
 

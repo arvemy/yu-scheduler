@@ -11,7 +11,7 @@
 	import CourseRule from './CourseRule.svelte';
 	import SectionPicker from './SectionPicker.svelte';
 
-	let { planner }: { planner: Planner } = $props();
+	let { planner, touch = false }: { planner: Planner; touch?: boolean } = $props();
 
 	type Item = { id: string; course: string; [SHADOW_ITEM_MARKER_PROPERTY_NAME]?: boolean };
 	type DndEvent = CustomEvent<{ items: Item[]; info: { id: string } }>;
@@ -87,7 +87,8 @@
 				{/if}
 				<div
 					class={[
-						'row flex h-14 items-center gap-2 rounded-lg border px-2 transition-colors',
+						'row flex items-center gap-2 rounded-lg border pl-2 transition-colors',
+						touch ? 'h-16 pr-1' : 'h-14 pr-2',
 						conflict
 							? 'border-danger-border bg-danger-soft'
 							: 'border-border bg-surface hover:border-control',
@@ -116,6 +117,7 @@
 						{/if}
 					</div>
 					<SectionPicker
+						{touch}
 						{course}
 						sections={planner.sections[course] ?? []}
 						choice={planner.choices[course] ?? null}
@@ -124,7 +126,10 @@
 					/>
 					<button
 						type="button"
-						class="icon-btn icon-btn-sm text-ink-muted hover:bg-canvas"
+						class={[
+							'icon-btn text-ink-muted hover:bg-canvas',
+							touch ? 'icon-btn-touch -ml-2' : 'icon-btn-sm'
+						]}
 						aria-label={t('planner.list.remove', { course })}
 						onclick={() => planner.removeCourse(course)}
 					>
@@ -134,6 +139,7 @@
 				{#if !last}
 					<div class="rule">
 						<CourseRule
+							{touch}
 							rule="or"
 							first={course}
 							second={next}
@@ -145,6 +151,7 @@
 			{#if last && !end}
 				<div class="rule">
 					<CourseRule
+						{touch}
 						rule="and"
 						first={course}
 						second={next}

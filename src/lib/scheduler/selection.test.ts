@@ -7,8 +7,7 @@ import {
 	loadTermSelection,
 	normalizeCode,
 	orConnectionsFromGroups,
-	sectionChoicesFromSchedule,
-	selectionKey
+	sectionChoicesFromSchedule
 } from './selection';
 
 const TERM = '2025-2026 Fall';
@@ -77,26 +76,6 @@ describe('buildGenerateRequest', () => {
 		expect(buildGenerateRequest(TERM, ['MATH 101'], {}, [], {}).course_option_groups).toBe(
 			undefined
 		);
-	});
-});
-
-describe('selectionKey', () => {
-	const key = (overrides: Partial<Parameters<typeof selectionKey>> = []) => {
-		const args: Parameters<typeof selectionKey> = [TERM, ['A', 'B'], [], {}, {}];
-		overrides.forEach((value, i) => {
-			if (value !== undefined) (args as unknown[])[i] = value;
-		});
-		return selectionKey(...args);
-	};
-
-	it('ignores course order when there are no OR connections', () => {
-		expect(key([undefined, ['B', 'A']])).toBe(key());
-	});
-
-	it('changes with section choices, blocked hours and OR connections', () => {
-		expect(key([undefined, undefined, undefined, { A: '01' }])).not.toBe(key());
-		expect(key([undefined, undefined, [{ day: 'Monday', slot: 'x' }]])).not.toBe(key());
-		expect(key([undefined, undefined, undefined, undefined, { A: true }])).not.toBe(key());
 	});
 });
 

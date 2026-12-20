@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Modal from '#lib/components/ui/Modal.svelte';
 	import { t } from '#lib/i18n/index.js';
-	import type { CourseGroup } from './course-info.js';
+	import type { CourseGroup } from '#lib/planner/catalogue.js';
 	import CourseResult from './CourseResult.svelte';
 
 	let {

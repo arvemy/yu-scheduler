@@ -15,13 +15,18 @@ export type Translator = (key: string, params?: Record<string, string | number>)
  */
 export const messages: Record<Locale, Messages> = { en, tr };
 
+/** The languages to choose from, each in its own language. */
+export const LANGUAGES: readonly { value: Locale; label: string }[] = [
+	{ value: 'en', label: 'English' },
+	{ value: 'tr', label: 'Türkçe' }
+];
+
 const DEFAULT_LOCALE: Locale = 'en';
-const SUPPORTED_LOCALES: readonly Locale[] = ['en', 'tr'];
 
 const isLocale = (value: unknown): value is Locale =>
-	typeof value === 'string' && (SUPPORTED_LOCALES as readonly string[]).includes(value);
+	LANGUAGES.some((language) => language.value === value);
 
-/** Resolve a dot-notation key (e.g. `courseSelector.connector.and`) to a string. */
+/** Resolve a dot-notation key (e.g. `planner.list.and`) to a string. */
 const getNestedValue = (source: Messages, path: string): string | undefined => {
 	const parts = path.split('.');
 	let value: unknown = source;

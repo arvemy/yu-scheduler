@@ -242,69 +242,6 @@ export function validateSavedSchedule(value: unknown): ValidationResult<SavedSch
 }
 
 /**
- * Validates the last generated schedule structure stored in localStorage.
- */
-export interface LastGeneratedData {
-	term: string;
-	selectedCourses: string[];
-	scheduleData: ScheduleData | null;
-	blockedHours?: BlockedHour[];
-	activeScheduleIndex?: number;
-}
-
-export function validateLastGenerated(value: unknown): ValidationResult<LastGeneratedData> {
-	if (!isObject(value)) {
-		return { success: false, error: 'LastGenerated must be an object' };
-	}
-
-	if (!isString(value.term)) {
-		return { success: false, error: 'LastGenerated.term must be a string' };
-	}
-
-	const coursesResult = validateSelectedCourses(value.selectedCourses);
-	if (!coursesResult.success) {
-		return { success: false, error: `LastGenerated.selectedCourses: ${coursesResult.error}` };
-	}
-
-	let scheduleData: ScheduleData | null = null;
-	if (value.scheduleData !== null) {
-		const scheduleResult = validateScheduleData(value.scheduleData);
-		if (!scheduleResult.success) {
-			return { success: false, error: `LastGenerated.scheduleData: ${scheduleResult.error}` };
-		}
-		scheduleData = scheduleResult.data!;
-	}
-
-	let blockedHours: BlockedHour[] | undefined;
-	if (value.blockedHours !== undefined) {
-		const blockedResult = validateBlockedHours(value.blockedHours);
-		if (!blockedResult.success) {
-			return { success: false, error: `LastGenerated.blockedHours: ${blockedResult.error}` };
-		}
-		blockedHours = blockedResult.data;
-	}
-
-	let activeScheduleIndex: number | undefined;
-	if (value.activeScheduleIndex !== undefined) {
-		if (!isNumber(value.activeScheduleIndex)) {
-			return { success: false, error: 'LastGenerated.activeScheduleIndex must be a number' };
-		}
-		activeScheduleIndex = value.activeScheduleIndex;
-	}
-
-	return {
-		success: true,
-		data: {
-			term: value.term,
-			selectedCourses: coursesResult.data!,
-			scheduleData,
-			blockedHours,
-			activeScheduleIndex
-		}
-	};
-}
-
-/**
  * Safely parse JSON from localStorage with validation.
  *
  * @example

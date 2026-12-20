@@ -1,5 +1,4 @@
 @import 'tailwindcss';
-@import './legacy.css';
 
 /*
  * Self-hosted Inter (variable, weights 100–900) with font-display: optional to
@@ -199,7 +198,6 @@
 	color-scheme: light;
 
 	/* Layering */
-	--z-float: 900;
 	--z-overlay: 999;
 	--z-dialog: 1000;
 	--z-popover: 1010;
@@ -337,16 +335,6 @@
 
 	.menu-item[data-disabled] {
 		@apply pointer-events-none opacity-45;
-	}
-
-	.tooltip-content {
-		@apply rounded-md bg-ink px-2.5 py-1.5 text-center text-xs font-medium text-on-primary shadow-popover;
-		max-width: min(240px, calc(100vw - 24px));
-		z-index: var(--z-popover);
-	}
-
-	.tooltip-arrow {
-		color: var(--color-ink);
 	}
 }
 

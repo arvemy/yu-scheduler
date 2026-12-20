@@ -45,24 +45,6 @@ describe('scheduler api (mocked fetch)', () => {
 		await expect(listTerms()).resolves.toEqual(['2025-2026 Fall']);
 	});
 
-	it('getCourses groups course codes by their prefix', async () => {
-		const { getCourses } = await importApi();
-		const courses = await getCourses('2025-2026 Fall');
-		expect(courses).toEqual({
-			MATH: ['MATH 101'],
-			PHYS: ['PHYS 101']
-		});
-	});
-
-	it('getSections maps each course to its section ids', async () => {
-		const { getSections } = await importApi();
-		const sections = await getSections('2025-2026 Fall');
-		expect(sections).toEqual({
-			'MATH 101': ['01'],
-			'PHYS 101': ['01']
-		});
-	});
-
 	it('loadTermData caches the second call (fetch not called again)', async () => {
 		const fetchSpy = makeFetch();
 		vi.stubGlobal('fetch', fetchSpy);

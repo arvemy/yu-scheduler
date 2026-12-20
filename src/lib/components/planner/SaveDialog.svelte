@@ -117,11 +117,13 @@
 				</p>
 			{/if}
 		{:else}
-			<SchedulePreview
-				schedule={planner.schedule}
-				blocked={planner.blocked}
-				colors={planner.colors}
-			/>
+			<div class="max-md:hidden">
+				<SchedulePreview
+					schedule={planner.schedule}
+					blocked={planner.blocked}
+					colors={planner.colors}
+				/>
+			</div>
 			<p class="flex justify-between gap-4 text-base">
 				<span class="font-semibold">{planner.term ? translateTerm(planner.term, t) : ''}</span>
 				<span class="font-regular text-ink-muted">
@@ -133,7 +135,7 @@
 		{/if}
 	</form>
 	{#snippet actions()}
-		<button type="button" class="btn btn-secondary" onclick={() => (open = false)}>
+		<button type="button" class="btn btn-secondary max-md:hidden" onclick={() => (open = false)}>
 			{t('common.cancel')}
 		</button>
 		<button type="submit" form={`${uid}-form`} class="btn btn-primary">

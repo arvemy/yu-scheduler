@@ -118,5 +118,7 @@ test('keeps the selection when the window becomes narrow', async ({ page }) => {
 	await addCourse(page, 'math', /MATH 101/);
 	await expect(classBlock(page, 'MATH 101')).toBeVisible();
 	await page.setViewportSize({ width: 390, height: 844 });
-	await expect(page.getByRole('button', { name: 'Remove course MATH 101' })).toBeVisible();
+	await expect(classBlock(page, 'MATH 101', 'Section 01')).toBeVisible();
+	await page.getByRole('button', { name: 'My courses · 1' }).click();
+	await expect(page.getByRole('button', { name: 'Remove MATH 101' })).toBeVisible();
 });

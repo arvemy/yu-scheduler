@@ -25,7 +25,7 @@
 	);
 </script>
 
-<div class="flex shrink-0 flex-col gap-2 border-t border-border pt-3 text-base">
+<div class="flex w-full shrink-0 flex-col gap-2 border-t border-border pt-3 text-base">
 	{#if planner.courses.length === 0}
 		<p class="font-regular text-ink-muted">{emptyText}</p>
 	{:else}

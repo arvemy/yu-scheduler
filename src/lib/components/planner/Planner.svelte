@@ -1,188 +1,77 @@
 <script lang="ts">
-	import { BookOpen, MousePointer, TriangleAlert, Undo2, WifiOff } from '@lucide/svelte';
+	import { MousePointer } from '@lucide/svelte';
 	import { onMount, tick, type ComponentProps } from 'svelte';
+	import { MediaQuery } from 'svelte/reactivity';
 	import { toast } from 'svelte-sonner';
+	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import Notice from '#lib/components/ui/Notice.svelte';
-	import { i18n, t } from '#lib/i18n/index.js';
-	import {
-		ALL_ROWS,
-		DAY_ROWS,
-		needsEvening,
-		needsWeekend,
-		WEEKDAYS
-	} from '#lib/planner/meetings.js';
-	import type { Meeting } from '#lib/planner/meetings.js';
+	import { t } from '#lib/i18n/index.js';
 	import { Planner } from '#lib/planner/planner.svelte.js';
-	import { pngName, savedPlan, scheduleKey } from '#lib/planner/saved.js';
-	import { fromUnits } from '#lib/planner/units.js';
-	import { weekClasses } from '#lib/planner/week.js';
-	import { DAYS_OF_WEEK } from '#lib/scheduler/constants.js';
-	import { timeToMinutes } from '#lib/scheduler/helpers.js';
+	import { pngName, savedPlan } from '#lib/planner/saved.js';
+	import { Workspace } from '#lib/planner/workspace.svelte.js';
 	import { STORAGE_KEYS } from '#lib/storage/keys.js';
-	import { buildOptionGroups } from '#lib/scheduler/selection.js';
-	import {
-		addSavedSchedule,
-		getSavedSchedules,
-		removeSavedSchedules,
-		renameSavedSchedule,
-		restoreSavedSchedules
-	} from '#lib/storage/savedSchedules.js';
-	import type { SavedSchedule } from '#lib/types/index.js';
+	import { BREAKPOINTS } from '#lib/utils/breakpoints.js';
 	import { devWarn } from '#lib/utils/logger.js';
 	import { pngSize, savePng } from '#lib/utils/savePng.js';
 	import CoursePanel from './CoursePanel.svelte';
 	import type ExportSheetType from './ExportSheet.svelte';
 	import GridOptions from './GridOptions.svelte';
-	import IssueNotice from './IssueNotice.svelte';
 	import NoSetTime from './NoSetTime.svelte';
+	import AddCoursesPage from './pages/AddCoursesPage.svelte';
+	import BlockPage from './pages/BlockPage.svelte';
+	import CoursesPage from './pages/CoursesPage.svelte';
+	import HomePage from './pages/HomePage.svelte';
+	import ProgramPage from './pages/ProgramPage.svelte';
+	import WeekActions from './pages/WeekActions.svelte';
 	import PlannerHeader from './PlannerHeader.svelte';
+	import SavedSchedules from './SavedSchedules.svelte';
 	import ScheduleToolbar from './ScheduleToolbar.svelte';
+	import UnavailableNotice from './UnavailableNotice.svelte';
 	import WeekGrid from './WeekGrid.svelte';
+	import WeekMessage from './WeekMessage.svelte';
 
 	let { onOpenAbout }: { onOpenAbout: () => void } = $props();
 
 	const planner = new Planner();
+	const workspace = new Workspace(planner);
 	onMount(() => {
 		void planner.start();
 		return () => planner.destroy();
 	});
 
-	// Evenings and weekends show when a class needs them, or when asked for.
-	let evenings = $state(false);
-	let weekends = $state(false);
+	// Phones show a day at a time. Below the desktop size, the courses and the hours
+	// to block have pages of their own.
+	const tablet = new MediaQuery(`min-width: ${BREAKPOINTS.md}px`);
+	const desktop = new MediaQuery(`min-width: ${BREAKPOINTS.lg}px`);
 
-	const meetings = $derived(weekClasses(planner.schedule, planner.meta, i18n.locale));
-	const eveningCourse = $derived(
-		meetings.find(({ meeting }) => needsEvening(meeting))?.course ?? null
-	);
-	const weekendCourse = $derived(
-		meetings.find(({ meeting }) => needsWeekend(meeting))?.course ?? null
-	);
+	// A page is a history entry, so that the back button and gesture close it.
+	const view = $derived(desktop.current ? undefined : page.state.view);
+	const openPage = (name: NonNullable<typeof page.state.view>, query?: string) =>
+		void goto(resolve('/'), { shallow: true, state: { view: name, query } });
+	const closePage = () => {
+		if (page.state.view) history.back();
+	};
 
-	/** The hours behind the current problem, pointed out on the week. */
-	const marked = $derived.by<Meeting[]>(() => {
-		const { issue } = planner;
-		if (issue?.kind === 'overlap') return issue.time;
-		if (issue?.kind !== 'blocked') return [];
-		if (issue.only) return issue.only;
-		return issue.slots.map(({ day, slot }) => {
-			const [start, end] = slot.split('-').map(timeToMinutes);
-			return { day, start, end, rooms: [] };
-		});
-	});
-	const rows = $derived(
-		evenings || eveningCourse || marked.some(needsEvening) ? ALL_ROWS : DAY_ROWS
-	);
-	const days = $derived(
-		weekends || weekendCourse || marked.some(needsWeekend) ? DAYS_OF_WEEK.length : WEEKDAYS
-	);
-
-	// Saved schedules live in localStorage, so they are read again after each change.
-	let saved = $state.raw(getSavedSchedules());
-	const refreshSaved = () => (saved = getSavedSchedules());
-
-	/** The saved copy of the schedule on screen, if there is one */
-	const savedCopy = $derived.by(() => {
-		const key = scheduleKey(planner.schedule);
-		if (!key) return null;
-		return (
-			saved.find((item) => item.term === planner.term && scheduleKey(savedPlan(item)) === key) ??
-			null
-		);
-	});
+	/** The day on screen on a phone: 0 is Monday */
+	let chosenDay = $state(0);
+	const day = {
+		get: () => Math.min(chosenDay, workspace.days - 1),
+		set: (value: number) => (chosenDay = value)
+	};
 
 	let saveOpen = $state(false);
 	let listOpen = $state(false);
 	const openList = () => {
-		refreshSaved();
+		workspace.refreshSaved();
 		listOpen = true;
 	};
 	const openSave = () => {
-		refreshSaved();
+		workspace.refreshSaved();
 		listOpen = false;
+		if (view === 'saved') closePage();
 		saveOpen = true;
-	};
-
-	/** Change what is stored. Returns false, and says so, when that fails. */
-	const change = (action: () => void): boolean => {
-		try {
-			action();
-			return true;
-		} catch (err) {
-			devWarn('Failed to change the saved schedules', err);
-			toast.error(t('planner.saved.changeFailed'), {
-				description: t('planner.saved.failedDetail')
-			});
-			return false;
-		} finally {
-			refreshSaved();
-		}
-	};
-	const undoable = (undo: () => void) => ({
-		duration: 8000,
-		action: { label: t('planner.undo'), onClick: undo }
-	});
-
-	const save = (name: string, replace: SavedSchedule | undefined) => {
-		const { result, schedule, term } = planner;
-		saveOpen = false;
-		if (!result || !schedule || !term) return;
-		const { courses, or } = fromUnits(planner.units);
-		const groups = buildOptionGroups(courses, or);
-		try {
-			const added = addSavedSchedule(
-				{
-					name,
-					term,
-					selectedCourses: courses,
-					...(groups.length > 0 && { courseOptionGroups: groups }),
-					scheduleData: { ...result, schedules: [schedule] },
-					blockedHours: planner.blocked,
-					activeScheduleIndex: 0
-				},
-				replace?.id
-			);
-			if (replace) {
-				toast.success(t('planner.saved.done'), {
-					description: t('planner.saved.doneReplaced', { name, replaced: replace.name }),
-					...undoable(() =>
-						change(() => {
-							removeSavedSchedules([added.id]);
-							restoreSavedSchedules([replace]);
-						})
-					)
-				});
-			} else {
-				toast.success(t('planner.saved.done'), {
-					description: t('planner.saved.doneDetail', { name })
-				});
-			}
-		} catch (err) {
-			devWarn('Failed to save the schedule', err);
-			toast.error(t('planner.saved.failed'), {
-				description: t('planner.saved.failedDetail'),
-				duration: 8000,
-				action: { label: t('planner.saved.downloadInstead'), onClick: downloadShown }
-			});
-		}
-		refreshSaved();
-	};
-
-	const load = (item: SavedSchedule) => {
-		listOpen = false;
-		const undo = planner.openSaved(item);
-		toast.success(t('planner.saved.loaded'), {
-			description: t('planner.saved.loadedDetail', { name: item.name }),
-			...undoable(undo)
-		});
-	};
-
-	const remove = (items: SavedSchedule[]) => {
-		if (!change(() => removeSavedSchedules(items.map(({ id }) => id)))) return;
-		toast.success(t('planner.saved.deleted', { count: items.length }), {
-			...(items.length === 1 && { description: items[0].name }),
-			...undoable(() => change(() => restoreSavedSchedules(items)))
-		});
 	};
 
 	// The image is drawn from a sheet that is only mounted meanwhile.
@@ -218,6 +107,7 @@
 	const downloadShown = () => {
 		const { schedule, term, meta, colors } = planner;
 		if (!schedule || !term) return;
+		const { savedCopy } = workspace;
 		void download(
 			{ title: savedCopy?.name ?? t('planner.toolbar.title'), term, schedule, meta, colors },
 			savedCopy ? pngName(savedCopy.name) : `schedule-${planner.index + 1}.png`
@@ -243,114 +133,149 @@
 	};
 </script>
 
-<div class="flex h-dvh min-h-150 flex-col bg-surface">
-	<PlannerHeader
-		terms={planner.terms}
-		term={planner.term}
-		onChangeTerm={(term) => term !== planner.term && planner.selectTerm(term)}
-		onOpenSaved={openList}
-		{onOpenAbout}
+{#snippet savedSchedules(asPage: boolean, get: () => boolean, close: () => void)}
+	<SavedSchedules
+		bind:open={get, (open) => !open && close()}
+		{workspace}
+		page={asPage}
+		downloading={exported !== null}
+		onLoad={(item) => {
+			close();
+			workspace.load(item);
+		}}
+		onDownload={(item, meta, colors) => {
+			const schedule = savedPlan(item);
+			if (!schedule) return;
+			void download(
+				{ title: item.name, term: item.term, schedule, meta, colors },
+				pngName(item.name)
+			);
+		}}
+		onSaveCurrent={planner.schedule && !planner.updating ? openSave : undefined}
 	/>
-	<main class="flex min-h-0 flex-1">
-		<CoursePanel {planner} />
-		<section
-			class="relative flex min-w-0 flex-1 flex-col gap-3 px-6 pt-5 pb-4 min-[1440px]:gap-4 min-[1440px]:px-8 min-[1440px]:pt-7 min-[1440px]:pb-6"
-			aria-labelledby="schedule-heading"
-		>
-			<ScheduleToolbar
-				index={planner.index}
-				total={planner.schedules.length}
-				saved={savedCopy !== null}
-				disabled={!planner.schedule || planner.updating}
-				preparing={exported !== null}
-				onStep={(by) => planner.step(by)}
-				onDownload={downloadShown}
-				onSave={savedCopy ? openList : openSave}
-			/>
+{/snippet}
 
-			{#if planner.status === 'error'}
-				<div
-					class="flex flex-1 items-center justify-center rounded-xl border border-border bg-surface"
-				>
-					<Notice
-						layout="page"
-						role="alert"
-						tone="danger"
-						icon={WifiOff}
-						title={t('planner.unavailable.title')}
-						message={t('planner.unavailable.message')}
+{#if view === 'courses'}
+	<CoursesPage
+		{workspace}
+		onBack={closePage}
+		onOpenPrograms={() => openPage('program')}
+		onSearch={(query) => openPage('add', query)}
+	/>
+{:else if view === 'add'}
+	<AddCoursesPage {workspace} start={page.state.query} onBack={closePage} />
+{:else if view === 'program'}
+	<ProgramPage {planner} onBack={closePage} />
+{:else if view === 'block'}
+	<BlockPage {workspace} bind:day={day.get, day.set} week={tablet.current} onBack={closePage} />
+{:else if view === 'saved' && !tablet.current}
+	{@render savedSchedules(true, () => true, closePage)}
+{:else if !tablet.current}
+	<HomePage
+		{workspace}
+		bind:day={day.get, day.set}
+		preparing={exported !== null}
+		onDownload={downloadShown}
+		onSave={openSave}
+		{onOpenAbout}
+		onOpenPage={(name) => {
+			if (name === 'saved') workspace.refreshSaved();
+			openPage(name);
+		}}
+	/>
+{:else}
+	<div class="flex h-dvh min-h-150 flex-col bg-surface">
+		<PlannerHeader
+			terms={planner.terms}
+			term={planner.term}
+			onChangeTerm={(term) => term !== planner.term && planner.selectTerm(term)}
+			onOpenSaved={openList}
+			{onOpenAbout}
+		/>
+		<main class="flex min-h-0 flex-1">
+			{#if desktop.current}<CoursePanel {workspace} />{/if}
+			<section
+				class="relative flex min-w-0 flex-1 flex-col gap-3 px-6 pt-5 pb-4 max-lg:pb-3 min-[1440px]:gap-4 min-[1440px]:px-8 min-[1440px]:pt-7 min-[1440px]:pb-6"
+				aria-labelledby="schedule-heading"
+			>
+				<ScheduleToolbar
+					index={planner.index}
+					total={planner.schedules.length}
+					saved={workspace.savedCopy !== null}
+					disabled={!planner.schedule || planner.updating}
+					preparing={exported !== null}
+					onStep={(by) => planner.step(by)}
+					onDownload={downloadShown}
+					onSave={workspace.savedCopy ? openList : openSave}
+				/>
+
+				{#if planner.status === 'error'}
+					<div class="flex flex-1 rounded-xl border border-border bg-surface">
+						<UnavailableNotice onReload={() => planner.start()} />
+					</div>
+				{:else}
+					<WeekGrid
+						{planner}
+						classes={workspace.classes}
+						days={workspace.days}
+						rows={workspace.rows}
+						dense={!desktop.current}
+						marked={workspace.marked}
+						markedAs={planner.issue?.kind === 'overlap' ? 'overlap' : 'conflict'}
+						onBlock={(slots, blocked) => {
+							planner.setBlocked(slots, blocked);
+							if (blocked) offerTip();
+						}}
 					>
-						{#snippet actions()}
-							<button type="button" class="btn btn-primary" onclick={() => planner.start()}>
-								<Undo2 size={17} aria-hidden="true" />
-								{t('planner.unavailable.action')}
-							</button>
-						{/snippet}
-					</Notice>
-				</div>
-			{:else}
-				<WeekGrid
-					{planner}
-					{days}
-					{rows}
-					{marked}
-					markedAs={planner.issue?.kind === 'overlap' ? 'overlap' : 'conflict'}
-					onBlock={offerTip}
-				>
-					{#if planner.issue}
-						<IssueNotice {planner} issue={planner.issue} />
-					{:else if planner.failed}
-						<div class="pointer-events-auto w-full max-w-130">
-							<Notice
-								role="alert"
-								tone="danger"
-								icon={TriangleAlert}
-								title={t('planner.failed.title')}
-								message={t('planner.failed.message')}
-							>
-								{#snippet actions()}
-									<button type="button" class="btn btn-primary" onclick={() => planner.retry()}>
-										{t('planner.failed.action')}
-									</button>
-								{/snippet}
-							</Notice>
-						</div>
-					{:else if planner.status === 'ready' && planner.courses.length === 0 && !tipOpen}
-						<div class="w-full max-w-100">
-							<Notice
-								icon={BookOpen}
-								title={t('planner.start.title')}
-								message={t('planner.start.message')}
-							/>
-						</div>
+						<WeekMessage
+							{planner}
+							start={tipOpen
+								? undefined
+								: t(desktop.current ? 'planner.start.message' : 'planner.start.messageShort')}
+						/>
+					</WeekGrid>
+					{#if planner.untimed.length > 0}
+						<NoSetTime untimed={planner.untimed} meta={planner.meta} colors={planner.colors} />
 					{/if}
-				</WeekGrid>
-				{#if planner.untimed.length > 0}
-					<NoSetTime untimed={planner.untimed} meta={planner.meta} colors={planner.colors} />
+					<GridOptions
+						bind:evenings={workspace.evenings}
+						bind:weekends={workspace.weekends}
+						eveningCourse={workspace.eveningCourse}
+						weekendCourse={workspace.weekendCourse}
+					/>
 				{/if}
-				<GridOptions bind:evenings bind:weekends {eveningCourse} {weekendCourse} />
-			{/if}
 
-			{#if tipOpen && !planner.issue}
-				<div class="absolute bottom-4 left-6 z-40 w-100 min-[1440px]:bottom-6 min-[1440px]:left-8">
-					<Notice
-						role="status"
-						icon={MousePointer}
-						title={t('planner.tip.title')}
-						message={t('planner.tip.message')}
-						onDismiss={dismissTip}
+				{#if tipOpen && !planner.issue}
+					<div
+						class="absolute bottom-4 left-6 z-40 w-100 min-[1440px]:bottom-6 min-[1440px]:left-8"
 					>
-						{#snippet actions()}
-							<button type="button" class="btn btn-primary" onclick={dismissTip}>
-								{t('planner.tip.action')}
-							</button>
-						{/snippet}
-					</Notice>
-				</div>
-			{/if}
-		</section>
-	</main>
-</div>
+						<Notice
+							role="status"
+							icon={MousePointer}
+							title={t('planner.tip.title')}
+							message={t('planner.tip.message')}
+							onDismiss={dismissTip}
+						>
+							{#snippet actions()}
+								<button type="button" class="btn btn-primary" onclick={dismissTip}>
+									{t('planner.tip.action')}
+								</button>
+							{/snippet}
+						</Notice>
+					</div>
+				{/if}
+			</section>
+		</main>
+		{#if !desktop.current}
+			<WeekActions
+				count={planner.courses.length}
+				disabled={planner.status !== 'ready'}
+				onBlock={() => openPage('block')}
+				onCourses={() => openPage('courses')}
+			/>
+		{/if}
+	</div>
+{/if}
 
 {#if exported && ExportSheet}
 	<div class="pointer-events-none fixed top-0 left-[-20000px]" aria-hidden="true" inert>
@@ -358,31 +283,22 @@
 	</div>
 {/if}
 
-<!-- Loaded when first opened, to keep them out of the first download. -->
+{#if listOpen}{@render savedSchedules(
+		false,
+		() => listOpen,
+		() => (listOpen = false)
+	)}{/if}
+<!-- Loaded when first opened, to keep it out of the first download. -->
 {#if saveOpen}
 	{#await import('./SaveDialog.svelte') then { default: SaveDialog }}
-		<SaveDialog bind:open={saveOpen} {planner} {saved} onSave={save} />
-	{/await}
-{/if}
-{#if listOpen}
-	{#await import('./SavedDialog.svelte') then { default: SavedDialog }}
-		<SavedDialog
-			bind:open={listOpen}
+		<SaveDialog
+			bind:open={saveOpen}
 			{planner}
-			{saved}
-			downloading={exported !== null}
-			onLoad={load}
-			onDownload={(item, meta, colors) => {
-				const schedule = savedPlan(item);
-				if (!schedule) return;
-				void download(
-					{ title: item.name, term: item.term, schedule, meta, colors },
-					pngName(item.name)
-				);
+			saved={workspace.saved}
+			onSave={(name, replace) => {
+				saveOpen = false;
+				workspace.save(name, replace, downloadShown);
 			}}
-			onRename={(item, name) => change(() => renameSavedSchedule(item.id, name))}
-			onDelete={remove}
-			onSaveCurrent={planner.schedule && !planner.updating ? openSave : undefined}
 		/>
 	{/await}
 {/if}

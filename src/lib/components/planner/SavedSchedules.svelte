@@ -1,33 +1,33 @@
 <script lang="ts">
 	import { DropdownMenu } from 'bits-ui';
-	import { Bookmark, Calendar, Check, ChevronDown, Trash2 } from '@lucide/svelte';
+	import { Bookmark, Calendar, Check, ChevronDown, Pencil, Trash2 } from '@lucide/svelte';
 	import { tick, untrack } from 'svelte';
 	import Modal from '#lib/components/ui/Modal.svelte';
 	import TextField from '#lib/components/ui/TextField.svelte';
 	import { t } from '#lib/i18n/index.js';
-	import type { Planner } from '#lib/planner/planner.svelte.js';
+	import type { Workspace } from '#lib/planner/workspace.svelte.js';
 	import { courseMetaOf, savedColors, savedPlan, scheduleKey } from '#lib/planner/saved.js';
 	import { loadCatalog } from '#lib/scheduler/api.js';
 	import { loadCourseColors } from '#lib/storage/courseColors.js';
 	import type { CourseMeta, SavedSchedule } from '#lib/types/index.js';
 	import type { CourseColor } from '#lib/utils/colors.js';
 	import { translateTerm } from '#lib/utils/term.js';
+	import PageLayout from './pages/PageLayout.svelte';
 	import SavedCard from './SavedCard.svelte';
 
 	let {
-		open = $bindable(false),
-		planner,
-		saved,
+		open = $bindable(true),
+		workspace,
+		page = false,
 		downloading,
 		onLoad,
 		onDownload,
-		onRename,
-		onDelete,
 		onSaveCurrent
 	}: {
 		open?: boolean;
-		planner: Planner;
-		saved: SavedSchedule[];
+		workspace: Workspace;
+		/** Phones: the list is a page of its own, and only the rest are sheets */
+		page?: boolean;
 		downloading: boolean;
 		onLoad: (schedule: SavedSchedule) => void;
 		onDownload: (
@@ -35,17 +35,17 @@
 			meta: Record<string, CourseMeta>,
 			colors: Record<string, CourseColor>
 		) => void;
-		onRename: (schedule: SavedSchedule, name: string) => void;
-		onDelete: (schedules: SavedSchedule[]) => void;
 		/** Left out when there is nothing new to save */
 		onSaveCurrent?: () => void;
 	} = $props();
 
+	const { planner, saved } = $derived(workspace);
 	const uid = $props.id();
 
 	// Renaming and confirming take the place of the list, and lead back to it.
 	type View =
 		| { kind: 'list' }
+		| { kind: 'options'; schedule: SavedSchedule }
 		| { kind: 'rename'; schedule: SavedSchedule }
 		| { kind: 'delete'; schedule: SavedSchedule }
 		| { kind: 'deleteAll' };
@@ -74,6 +74,7 @@
 	const title = $derived(
 		{
 			list: t('planner.header.saved'),
+			options: 'schedule' in view ? view.schedule.name : '',
 			rename: t('planner.saved.renameTitle'),
 			delete: t('planner.saved.deleteTitle'),
 			deleteAll: t('planner.saved.deleteAllTitle', { count: shown.length })
@@ -110,7 +111,8 @@
 	};
 
 	const setOpen = (value: boolean) => {
-		if (value || view.kind === 'list') open = value;
+		if (value) return;
+		if (view.kind === 'list') open = false;
 		else back();
 	};
 
@@ -122,13 +124,13 @@
 			void focusSoon(`[id="${uid}-name"]`);
 			return;
 		}
-		onRename(view.schedule, name.trim());
+		workspace.rename(view.schedule, name.trim());
 		back();
 	};
 
 	const confirmDelete = () => {
-		if (view.kind === 'delete') onDelete([view.schedule]);
-		else onDelete(shown);
+		if (view.kind === 'delete') workspace.remove([view.schedule]);
+		else workspace.remove(shown);
 		back();
 	};
 </script>
@@ -141,13 +143,134 @@
 	</div>
 {/snippet}
 
+{#snippet list()}
+	{#if saved.length === 0}
+		{@render empty(t('planner.saved.empty'))}
+	{:else}
+		{#if !page || terms.length > 1}
+			<div class="flex shrink-0 items-center justify-between gap-4">
+				<DropdownMenu.Root>
+					<DropdownMenu.Trigger
+						class={['btn btn-secondary', page && 'h-11']}
+						aria-label={t('planner.header.term', { term: termName })}
+					>
+						<Calendar size={17} aria-hidden="true" />
+						{termName}
+						<ChevronDown size={15} class="text-ink-muted" aria-hidden="true" />
+					</DropdownMenu.Trigger>
+					<DropdownMenu.Portal>
+						<DropdownMenu.Content class="menu w-64" align="start" sideOffset={8}>
+							<DropdownMenu.RadioGroup bind:value={term}>
+								{#each terms as option (option)}
+									<DropdownMenu.RadioItem
+										value={option}
+										class={['menu-item', page && 'menu-item-touch']}
+									>
+										{#snippet children({ checked })}
+											<span class="flex-1">{translateTerm(option, t)}</span>
+											{#if checked}<Check size={18} aria-hidden="true" />{/if}
+										{/snippet}
+									</DropdownMenu.RadioItem>
+								{/each}
+							</DropdownMenu.RadioGroup>
+						</DropdownMenu.Content>
+					</DropdownMenu.Portal>
+				</DropdownMenu.Root>
+				<p class="text-base font-regular text-ink-muted" role="status">
+					{t('planner.saved.count', { count: shown.length })}
+				</p>
+			</div>
+		{/if}
+		{#if shown.length === 0}
+			{@render empty(t('planner.saved.emptyTerm', { term: termName }))}
+		{:else}
+			<ul class={['grid', page ? 'gap-3' : 'grid-cols-2 gap-4']}>
+				{#each shown as schedule (schedule.id)}
+					{@const colors = savedColors(schedule, termColors)}
+					<SavedCard
+						saved={schedule}
+						{meta}
+						{colors}
+						current={term === planner.term && scheduleKey(savedPlan(schedule)) === currentKey}
+						offered={planner.terms.includes(schedule.term)}
+						{downloading}
+						touch={page}
+						onOptions={page ? () => show({ kind: 'options', schedule }) : undefined}
+						onLoad={() => onLoad(schedule)}
+						onDownload={() => meta && onDownload(schedule, meta, colors)}
+						onRename={() => show({ kind: 'rename', schedule })}
+						onDelete={() => show({ kind: 'delete', schedule })}
+					/>
+				{/each}
+			</ul>
+		{/if}
+	{/if}
+{/snippet}
+
+{#snippet deleteAll()}
+	<button
+		type="button"
+		class={['btn btn-quiet-danger', page ? 'btn-lg' : 'mr-auto']}
+		onclick={() => show({ kind: 'deleteAll' })}
+	>
+		<Trash2 size={17} aria-hidden="true" />
+		{t('planner.saved.deleteAll')}
+	</button>
+{/snippet}
+
+{#snippet saveCurrent()}
+	<button
+		type="button"
+		class={['btn btn-primary', page && 'btn-lg self-center']}
+		onclick={onSaveCurrent}
+	>
+		<Bookmark size={17} aria-hidden="true" />
+		{t('planner.saved.saveCurrent')}
+	</button>
+{/snippet}
+
+{#if page}
+	<PageLayout
+		title={t('planner.header.saved')}
+		count={saved.length}
+		tone="canvas"
+		onBack={() => (open = false)}
+	>
+		<div class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 pt-1 pb-5">
+			{@render list()}
+			{#if shown.length > 1}{@render deleteAll()}{/if}
+			{#if saved.length === 0 && onSaveCurrent}{@render saveCurrent()}{/if}
+		</div>
+	</PageLayout>
+{/if}
+
 <Modal
-	bind:open={() => open, setOpen}
+	bind:open={() => (page ? view.kind !== 'list' : open), setOpen}
 	{title}
 	size={view.kind === 'list' && saved.length > 0 ? 'lg' : 'sm'}
 	role={confirming ? 'alertdialog' : 'dialog'}
 >
-	{#if view.kind === 'rename'}
+	{#if view.kind === 'options'}
+		{@const { schedule } = view}
+		<div class="flex flex-col gap-0.5">
+			<button
+				type="button"
+				class="menu-item menu-item-touch focus-visible:shadow-focus"
+				onclick={() => show({ kind: 'rename', schedule })}
+			>
+				<Pencil size={17} aria-hidden="true" />
+				{t('planner.saved.rename')}
+			</button>
+			<button
+				type="button"
+				class="menu-item menu-item-touch menu-item-danger focus-visible:shadow-focus"
+				onclick={() => show({ kind: 'delete', schedule })}
+			>
+				<Trash2 size={17} aria-hidden="true" />
+				{t('common.delete')}
+			</button>
+		</div>
+	{:else if view.kind === 'rename'}
 		<form id={`${uid}-form`} class="flex flex-col gap-2" novalidate onsubmit={submitName}>
 			<label class="text-base font-semibold" for={`${uid}-name`}>{t('planner.saved.name')}</label>
 			<TextField
@@ -171,73 +294,13 @@
 				? t('planner.saved.deleteMessage', { name: view.schedule.name })
 				: t('planner.saved.deleteAllMessage', { term: termName })}
 		</p>
-	{:else if saved.length === 0}
-		{@render empty(t('planner.saved.empty'))}
-	{:else}
-		<div class="flex items-center justify-between gap-4">
-			<DropdownMenu.Root>
-				<DropdownMenu.Trigger
-					class="btn btn-secondary"
-					aria-label={t('planner.header.term', { term: termName })}
-				>
-					<Calendar size={17} aria-hidden="true" />
-					{termName}
-					<ChevronDown size={15} class="text-ink-muted" aria-hidden="true" />
-				</DropdownMenu.Trigger>
-				<DropdownMenu.Portal>
-					<DropdownMenu.Content class="menu w-64" align="start" sideOffset={8}>
-						<DropdownMenu.RadioGroup bind:value={term}>
-							{#each terms as option (option)}
-								<DropdownMenu.RadioItem value={option} class="menu-item">
-									{#snippet children({ checked })}
-										<span class="flex-1">{translateTerm(option, t)}</span>
-										{#if checked}<Check size={18} aria-hidden="true" />{/if}
-									{/snippet}
-								</DropdownMenu.RadioItem>
-							{/each}
-						</DropdownMenu.RadioGroup>
-					</DropdownMenu.Content>
-				</DropdownMenu.Portal>
-			</DropdownMenu.Root>
-			<p class="text-base font-regular text-ink-muted" role="status">
-				{t('planner.saved.count', { count: shown.length })}
-			</p>
-		</div>
-		{#if shown.length === 0}
-			{@render empty(t('planner.saved.emptyTerm', { term: termName }))}
-		{:else}
-			<ul class="grid gap-4 md:grid-cols-2">
-				{#each shown as schedule (schedule.id)}
-					{@const colors = savedColors(schedule, termColors)}
-					<SavedCard
-						saved={schedule}
-						{meta}
-						{colors}
-						current={term === planner.term && scheduleKey(savedPlan(schedule)) === currentKey}
-						offered={planner.terms.includes(schedule.term)}
-						{downloading}
-						onLoad={() => onLoad(schedule)}
-						onDownload={() => meta && onDownload(schedule, meta, colors)}
-						onRename={() => show({ kind: 'rename', schedule })}
-						onDelete={() => show({ kind: 'delete', schedule })}
-					/>
-				{/each}
-			</ul>
-		{/if}
+	{:else if !page}
+		{@render list()}
 	{/if}
 
 	{#snippet actions()}
 		{#if view.kind === 'list'}
-			{#if shown.length > 0}
-				<button
-					type="button"
-					class="btn btn-quiet-danger mr-auto"
-					onclick={() => show({ kind: 'deleteAll' })}
-				>
-					<Trash2 size={17} aria-hidden="true" />
-					{t('planner.saved.deleteAll')}
-				</button>
-			{/if}
+			{#if shown.length > 0}{@render deleteAll()}{/if}
 			<button
 				type="button"
 				id={`${uid}-close`}
@@ -246,12 +309,7 @@
 			>
 				{t('common.close')}
 			</button>
-			{#if saved.length === 0 && onSaveCurrent}
-				<button type="button" class="btn btn-primary" onclick={onSaveCurrent}>
-					<Bookmark size={17} aria-hidden="true" />
-					{t('planner.saved.saveCurrent')}
-				</button>
-			{/if}
+			{#if saved.length === 0 && onSaveCurrent}{@render saveCurrent()}{/if}
 		{:else}
 			<button
 				type="button"
@@ -266,7 +324,7 @@
 				<button type="submit" form={`${uid}-form`} class="btn btn-primary">
 					{t('planner.saved.saveChanges')}
 				</button>
-			{:else}
+			{:else if confirming}
 				<button type="button" class="btn btn-danger" onclick={confirmDelete}>
 					{view.kind === 'delete'
 						? t('planner.saved.deleteAction')

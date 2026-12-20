@@ -29,12 +29,12 @@ describe('i18n', () => {
 	});
 
 	it('substitutes {{params}} placeholders', () => {
-		expect(t('courseSelector.removeCourse', { course: 'MATH 101' })).toBe('Remove course MATH 101');
+		expect(t('planner.list.remove', { course: 'MATH 101' })).toBe('Remove MATH 101');
 	});
 
 	it('resolves plural forms by count', () => {
-		expect(t('courseSelector.schedulesFound', { count: 1 })).toBe('1 Valid Schedule Found');
-		expect(t('courseSelector.schedulesFound', { count: 3 })).toBe('3 Valid Schedules Found');
+		expect(t('planner.summary.fit', { count: 1 })).toBe('1 schedule fits');
+		expect(t('planner.summary.fit', { count: 3 })).toBe('3 schedules fit');
 	});
 
 	it('returns the key itself when nothing matches', () => {
@@ -42,7 +42,7 @@ describe('i18n', () => {
 	});
 
 	it('reads nested keys', () => {
-		expect(t('courseSelector.connector.or')).toBe('OR');
+		expect(t('planner.list.or')).toBe('OR');
 	});
 
 	it('updates the locale and persists the choice', () => {

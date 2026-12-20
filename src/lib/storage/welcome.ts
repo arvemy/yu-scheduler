@@ -18,11 +18,3 @@ export const dismissWelcomeModal = (): void => {
 		// ignore
 	}
 };
-
-export const resetWelcomeModal = (): void => {
-	try {
-		localStorage.removeItem(WELCOME_MODAL_KEY);
-	} catch {
-		// ignore
-	}
-};

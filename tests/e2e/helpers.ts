@@ -58,5 +58,5 @@ export const addCourse = async (page: Page, query: string, course: RegExp) => {
 };
 
 /** The block of a course on the week. */
-export const classBlock = (page: Page, course: string) =>
-	page.getByRole('button', { name: new RegExp(`^${course}.* S01`) });
+export const classBlock = (page: Page, course: string, section = 'S01') =>
+	page.getByRole('button', { name: new RegExp(`^${course}.* ${section}`) });

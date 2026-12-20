@@ -17,6 +17,8 @@
 		current,
 		offered,
 		downloading,
+		touch = false,
+		onOptions,
 		onLoad,
 		onDownload,
 		onRename,
@@ -31,6 +33,10 @@
 		/** The term can still be opened */
 		offered: boolean;
 		downloading: boolean;
+		/** Larger buttons */
+		touch?: boolean;
+		/** Show the options elsewhere, instead of in a menu */
+		onOptions?: () => void;
 		onLoad: () => void;
 		onDownload: () => void;
 		onRename: () => void;
@@ -78,32 +84,45 @@
 					: ''}
 			</p>
 		</div>
-		<DropdownMenu.Root>
-			<DropdownMenu.Trigger
-				class="icon-btn icon-btn-plain size-touch md:size-8"
+		{#if onOptions}
+			<button
+				type="button"
+				class="icon-btn icon-btn-plain icon-btn-touch"
 				aria-label={t('planner.saved.more', { name: saved.name })}
+				aria-haspopup="dialog"
 				data-saved-menu={saved.id}
+				onclick={onOptions}
 			>
-				<Ellipsis size={18} aria-hidden="true" />
-			</DropdownMenu.Trigger>
-			<DropdownMenu.Portal>
-				<DropdownMenu.Content
-					class="menu w-48"
-					align="end"
-					sideOffset={4}
-					onCloseAutoFocus={(event) => leaving && event.preventDefault()}
+				<Ellipsis size={20} aria-hidden="true" />
+			</button>
+		{:else}
+			<DropdownMenu.Root>
+				<DropdownMenu.Trigger
+					class="icon-btn icon-btn-plain"
+					aria-label={t('planner.saved.more', { name: saved.name })}
+					data-saved-menu={saved.id}
 				>
-					<DropdownMenu.Item class="menu-item" onSelect={leave(onRename)}>
-						<Pencil size={17} aria-hidden="true" />
-						{t('planner.saved.rename')}
-					</DropdownMenu.Item>
-					<DropdownMenu.Item class="menu-item menu-item-danger" onSelect={leave(onDelete)}>
-						<Trash2 size={17} aria-hidden="true" />
-						{t('common.delete')}
-					</DropdownMenu.Item>
-				</DropdownMenu.Content>
-			</DropdownMenu.Portal>
-		</DropdownMenu.Root>
+					<Ellipsis size={18} aria-hidden="true" />
+				</DropdownMenu.Trigger>
+				<DropdownMenu.Portal>
+					<DropdownMenu.Content
+						class="menu w-48"
+						align="end"
+						sideOffset={4}
+						onCloseAutoFocus={(event) => leaving && event.preventDefault()}
+					>
+						<DropdownMenu.Item class="menu-item" onSelect={leave(onRename)}>
+							<Pencil size={17} aria-hidden="true" />
+							{t('planner.saved.rename')}
+						</DropdownMenu.Item>
+						<DropdownMenu.Item class="menu-item menu-item-danger" onSelect={leave(onDelete)}>
+							<Trash2 size={17} aria-hidden="true" />
+							{t('common.delete')}
+						</DropdownMenu.Item>
+					</DropdownMenu.Content>
+				</DropdownMenu.Portal>
+			</DropdownMenu.Root>
+		{/if}
 	</div>
 
 	<SchedulePreview schedule={plan} blocked={saved.blockedHours} {colors} />
@@ -123,7 +142,7 @@
 		{:else if offered}
 			<button
 				type="button"
-				class="btn btn-primary"
+				class={['btn btn-primary', touch && 'btn-lg']}
 				aria-describedby={`saved-${saved.id}`}
 				onclick={onLoad}
 			>
@@ -134,7 +153,7 @@
 		{/if}
 		<button
 			type="button"
-			class="btn btn-secondary"
+			class={['btn btn-secondary', touch && 'btn-lg']}
 			aria-describedby={`saved-${saved.id}`}
 			disabled={downloading || !plan || !meta}
 			onclick={onDownload}

@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom/vitest';
 import { vi } from 'vitest';
 
-// jsdom does not implement matchMedia, which `useMediaQuery` (and some bits-ui
+// jsdom does not implement matchMedia, which `MediaQuery` (and some bits-ui
 // components) rely on. Default to "desktop" (no max-width match); individual
 // tests can override window.matchMedia as needed.
 Object.defineProperty(window, 'matchMedia', {
