@@ -46460,10 +46460,10 @@
         "tr": "RESEARCH APPLICATION IN ARTS",
         "en": "RESEARCH APPLICATION IN ARTS"
       },
-      "akts": null,
+      "akts": 30,
       "obs": {
-        "tr": null,
-        "en": null
+        "tr": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000581684&lang=tr",
+        "en": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000581684&lang=en"
       }
     },
     "CE 4851": {
@@ -46482,10 +46482,10 @@
         "tr": "ENDÜSTRİYEL DENEYİM I",
         "en": null
       },
-      "akts": null,
+      "akts": 6,
       "obs": {
-        "tr": null,
-        "en": null
+        "tr": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000963849&lang=tr",
+        "en": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000963849&lang=en"
       }
     },
     "COMP 4852": {
@@ -46493,10 +46493,10 @@
         "tr": "ENDÜSTRİYEL DENEYİM II",
         "en": null
       },
-      "akts": null,
+      "akts": 5,
       "obs": {
-        "tr": null,
-        "en": null
+        "tr": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000963850&lang=tr",
+        "en": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000963850&lang=en"
       }
     },
     "EEE 4851": {
@@ -46526,10 +46526,10 @@
         "tr": "ATATÜRK İLKELERİ VE İNKILAP TARİHİ I",
         "en": "ATATÜRK'S PRINCIPLES AND HISTORY OF REVOLUTION I"
       },
-      "akts": null,
+      "akts": 2,
       "obs": {
-        "tr": null,
-        "en": null
+        "tr": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000725552&lang=tr",
+        "en": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000725552&lang=en"
       }
     },
     "IE 4830": {
@@ -46537,10 +46537,10 @@
         "tr": "STAJ",
         "en": "INTERNSHIP"
       },
-      "akts": null,
+      "akts": 4,
       "obs": {
-        "tr": null,
-        "en": null
+        "tr": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000734218&lang=tr",
+        "en": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000734218&lang=en"
       }
     },
     "IE 4851": {
@@ -46592,10 +46592,10 @@
         "tr": "NESNE YÖNELİMLİ PROGRAMLAMA",
         "en": "OBJECT ORIENTED PROGRAMMING"
       },
-      "akts": null,
+      "akts": 5,
       "obs": {
-        "tr": null,
-        "en": null
+        "tr": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000862283&lang=tr",
+        "en": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000862283&lang=en"
       }
     },
     "ME 4851": {
@@ -46614,10 +46614,10 @@
         "tr": "OTEL İŞLETMECİLİĞİ",
         "en": "HOTEL MANAGEMENT"
       },
-      "akts": null,
+      "akts": 4,
       "obs": {
-        "tr": null,
-        "en": null
+        "tr": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000862389&lang=tr",
+        "en": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000862389&lang=en"
       }
     },
     "MOTP 1115": {
@@ -46625,10 +46625,10 @@
         "tr": "TURİZM COĞRAFYASI",
         "en": "TOURISM GEOGRAPHY"
       },
-      "akts": null,
+      "akts": 4,
       "obs": {
-        "tr": null,
-        "en": null
+        "tr": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000862390&lang=tr",
+        "en": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000862390&lang=en"
       }
     },
     "MOTP 1111": {
@@ -46636,10 +46636,10 @@
         "tr": "GENEL TURİZM",
         "en": "INTRODUCTION TO TOURISM"
       },
-      "akts": null,
+      "akts": 5,
       "obs": {
-        "tr": null,
-        "en": null
+        "tr": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000861095&lang=tr",
+        "en": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000861095&lang=en"
       }
     },
     "MOTP 2313": {
@@ -46647,10 +46647,10 @@
         "tr": "TUR OPERATÖRLÜĞÜ VE SEYAHAT ACENTECİLİĞİ",
         "en": "TRAVEL AGENCIES AND TOUR OPERATORS"
       },
-      "akts": null,
+      "akts": 5,
       "obs": {
-        "tr": null,
-        "en": null
+        "tr": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000862393&lang=tr",
+        "en": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000862393&lang=en"
       }
     },
     "MOTP 2314": {
@@ -46658,10 +46658,10 @@
         "tr": "TURİZM PAZARLAMASI",
         "en": "TOURISM MARKETTING"
       },
-      "akts": null,
+      "akts": 6,
       "obs": {
-        "tr": null,
-        "en": null
+        "tr": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000862394&lang=tr",
+        "en": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000862394&lang=en"
       }
     },
     "MOTP 2434": {
@@ -46669,10 +46669,10 @@
         "tr": "TURİZM MEVZUATI",
         "en": "TOURISM LEGISLATION"
       },
-      "akts": null,
+      "akts": 6,
       "obs": {
-        "tr": null,
-        "en": null
+        "tr": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000861103&lang=tr",
+        "en": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000861103&lang=en"
       }
     },
     "MRRP 1005": {
@@ -46680,10 +46680,10 @@
         "tr": "MIMARI SUNUM TEKNIKLERI I",
         "en": "ARCHITECTURAL REPRESENTATION TECHNIQUES I"
       },
-      "akts": null,
+      "akts": 4,
       "obs": {
-        "tr": null,
-        "en": null
+        "tr": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000860803&lang=tr",
+        "en": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000860803&lang=en"
       }
     },
     "MRRP 1201": {
@@ -46691,10 +46691,10 @@
         "tr": "GRAFİK İLETİŞİM I",
         "en": "GRAPHIC COMMUNICATION I"
       },
-      "akts": null,
+      "akts": 5,
       "obs": {
-        "tr": null,
-        "en": null
+        "tr": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000862348&lang=tr",
+        "en": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000862348&lang=en"
       }
     },
     "MRRP 1203": {
@@ -46702,10 +46702,10 @@
         "tr": "RÖLÖVE VE KORUMA İLKELERİ I",
         "en": "BUILDING SURVEYING AND PRINCIPLES OF CONSERVATION I"
       },
-      "akts": null,
+      "akts": 6,
       "obs": {
-        "tr": null,
-        "en": null
+        "tr": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000862349&lang=tr",
+        "en": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000862349&lang=en"
       }
     },
     "MRRP 2001": {
@@ -46713,10 +46713,10 @@
         "tr": "RESTORASYON PROJESI VE KORUMA YÖNTEMLERI I",
         "en": "RESTORATION PROJECT AND CONSERVATION METHODS I"
       },
-      "akts": null,
+      "akts": 8,
       "obs": {
-        "tr": null,
-        "en": null
+        "tr": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000860860&lang=tr",
+        "en": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000860860&lang=en"
       }
     },
     "MRRP 2033": {
@@ -46724,7 +46724,7 @@
         "tr": "YAPIM DETAYLARI",
         "en": "YAPIM DETAYLARI"
       },
-      "akts": null,
+      "akts": 4,
       "obs": {
         "tr": null,
         "en": null
@@ -46735,10 +46735,10 @@
         "tr": "GELENEKSEL YAPI SİSTEM MALZEMELERİ I",
         "en": "TRADITINAL BULDING SYSTEMS AND MATERIALS I"
       },
-      "akts": null,
+      "akts": 6,
       "obs": {
-        "tr": null,
-        "en": null
+        "tr": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000860874&lang=tr",
+        "en": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000860874&lang=en"
       }
     },
     "MTAP 2103": {
@@ -46746,10 +46746,10 @@
         "tr": "ANİMASYON TEKNİKLERİ I",
         "en": "ANIMATION TECHNIQUES I"
       },
-      "akts": null,
+      "akts": 6,
       "obs": {
-        "tr": null,
-        "en": null
+        "tr": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000858133&lang=tr",
+        "en": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000858133&lang=en"
       }
     },
     "MTAP 2211": {
@@ -46757,10 +46757,10 @@
         "tr": "ANİMASYON BİLGİ TEKNOLOJİSİ I",
         "en": "ANİMASYON BİLGİ TEKNOLOJİSİ I"
       },
-      "akts": null,
+      "akts": 6,
       "obs": {
-        "tr": null,
-        "en": null
+        "tr": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000857976&lang=tr",
+        "en": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000857976&lang=en"
       }
     },
     "SE 4851": {
@@ -46790,10 +46790,10 @@
         "tr": "TÜRK DİLİ I",
         "en": "TURKISH I"
       },
-      "akts": null,
+      "akts": 2,
       "obs": {
-        "tr": null,
-        "en": null
+        "tr": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000725553&lang=tr",
+        "en": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000725553&lang=en"
       }
     },
     "UFND 7020": {
@@ -46801,10 +46801,10 @@
         "tr": "SOSYAL SORUMLULUK",
         "en": "SOSYAL SORUMLULUK"
       },
-      "akts": null,
+      "akts": 1,
       "obs": {
-        "tr": null,
-        "en": null
+        "tr": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000725557&lang=tr",
+        "en": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000725557&lang=en"
       }
     }
   },

@@ -14,6 +14,14 @@ test('Turkish planner renders untranslated titles and opens course-specific OBS 
 	const search = page.getByRole('combobox', { name: 'Ders kodu veya adıyla ara' });
 	await search.fill('ADSG 5609');
 	await expect(page.getByRole('option', { name: /ADSG 5609/ })).toContainText('Visual Culture');
+	for (const [code, credits] of [
+		['MOTP 1113', '4 AKTS'],
+		['COMP 4851', '6 AKTS'],
+		['IE 4830', '4 AKTS']
+	]) {
+		await search.fill(code);
+		await expect(page.getByRole('option', { name: new RegExp(code) })).toContainText(credits);
+	}
 	await search.fill('COMP 5600');
 	await page.getByRole('option', { name: /COMP 5600/ }).click();
 	await search.press('Escape');

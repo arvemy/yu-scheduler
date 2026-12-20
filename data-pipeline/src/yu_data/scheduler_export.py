@@ -20,6 +20,7 @@ from typing import Any
 
 from .schedules.term_pdf import extract_text, TIMED_ROW_RE, UNTIMED_ROW_RE, TRAILING_TIME_RE
 from .obs.links import doctoral_catalog, resolve_links, unit_of
+from .obs.supplement import supplement
 from .obs.text import normalize_ws
 
 
@@ -271,8 +272,11 @@ def run(args: argparse.Namespace) -> int:
         start = int(year.split("-")[0])
         prior = output.parent / f"{start - 1}-{start}.json"
         previous = json.loads(prior.read_text(encoding="utf-8")) if prior.is_file() else {}
+        known = set(slim["courses"])
         for pdf in args.term_pdf:
             add_titles(slim, extract_text(pdf), previous)
+        missing = {k: v for k, v in slim["courses"].items() if k not in known}
+        supplement(missing, catalog["programs"], cwd / "dist" / "obs" / year)
     write_json(output, slim)
 
     print(

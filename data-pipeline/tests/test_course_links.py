@@ -117,3 +117,77 @@ def test_current_curriculum_takes_precedence_over_stale_cache(tmp_path):
     enrich(catalog, tmp_path)
     assert catalog["programs"] == [{"id": "doctorate-50-1", "courses": ["COMP 9999"]}]
     assert set(catalog["courses"]) == {"COMP 9999"}
+
+
+def test_alternate_curricula_only_fill_matching_pdf_records(tmp_path):
+    from yu_data.obs.supplement import supplement
+
+    cache = tmp_path / "alternatives"
+    cache.mkdir()
+    page = grid("tr")
+    (cache / "1-402848-tr").write_text(page)
+    older = page.replace("402848", "402847").replace("2025", "2024").replace(
+        "4005000568064", "12345"
+    )
+    (cache / "1-402847-tr").write_text(older)
+
+    def fallback():
+        return {"title": {"tr": "MİMARİ GEOMETRİ VE ÇİZİM"}, "akts": None}
+
+    courses = {"ARCH 1013": fallback(), "ARCH 1014": fallback()}
+    supplement(courses, [], tmp_path)
+    assert courses["ARCH 1013"]["obs"] == detail_urls("4005000568064")
+    assert courses["ARCH 1013"]["akts"] == 6
+    assert courses["ARCH 1014"] == fallback()
+
+    (cache / "1-402847-tr").write_text(older.replace("<td>6</td>", "<td>5</td>"))
+    courses = {"ARCH 1013": fallback()}
+    supplement(courses, [], tmp_path)
+    assert courses["ARCH 1013"] == fallback()
+    courses["ARCH 1013"]["akts"] = 8
+    supplement(courses, [], tmp_path)
+    assert courses["ARCH 1013"]["akts"] == 8
+    courses = {"ARCH 1013": {"title": {"tr": "ANOTHER TITLE"}}}
+    supplement(courses, [], tmp_path)
+    assert "obs" not in courses["ARCH 1013"]
+
+
+def test_empty_group_can_supply_credits_but_never_a_detail_link(tmp_path):
+    from yu_data.obs.supplement import supplement
+
+    group = {"type": "group", "group_code": "IE  4830", "name": {"tr": "STAJ"},
+             "akts": 4, "options": []}
+    courses = {"IE 4830": {"title": {"tr": "STAJ"}}}
+    supplement(courses, [{"requirements": [group, group]}], tmp_path)
+    assert courses["IE 4830"] == {"title": {"tr": "STAJ"}, "akts": 4}
+
+
+def test_shared_listing_resolves_ambiguous_program_links(tmp_path):
+    from yu_data.obs.supplement import supplement
+
+    cache = tmp_path / "alternatives"
+    cache.mkdir()
+    page = grid("tr")
+    (cache / "1-402848-tr").write_text(page)
+    (cache / "2-402848-tr").write_text(page.replace("4005000568064", "123"))
+    records = {"ARCH 1013": {"title": {"tr": "MİMARİ GEOMETRİ VE ÇİZİM"}}}
+    supplement(records, [], tmp_path)
+    assert "obs" not in records["ARCH 1013"]
+
+    (cache / "401109-402848-tr").write_text(page.replace("4005000568064", "456"))
+    records = {"ARCH 1013": {"title": {"tr": "MİMARİ GEOMETRİ VE ÇİZİM"}}}
+    supplement(records, [], tmp_path)
+    assert records["ARCH 1013"]["obs"] == detail_urls("456")
+
+
+def test_empty_obs_detail_record_keeps_grid_credits(tmp_path):
+    from yu_data.obs.supplement import supplement
+
+    cache = tmp_path / "alternatives"
+    cache.mkdir()
+    page = grid("tr").replace("4005000568064", "4005000972716")
+    page = page.replace("ARCH 1013", "MRRP 2033").replace("MİMARİ GEOMETRİ VE ÇİZİM", "YAPIM DETAYLARI")
+    (cache / "401159-402848-tr").write_text(page.replace("<td>6</td>", "<td>4</td>"))
+    courses = {"MRRP 2033": {"title": {"tr": "YAPIM DETAYLARI"}}}
+    supplement(courses, [], tmp_path)
+    assert courses["MRRP 2033"] == {"title": {"tr": "YAPIM DETAYLARI"}, "akts": 4}

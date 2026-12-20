@@ -70,8 +70,32 @@ an ID retain the program link. No per-course request is necessary.
 
 The export starts from the full catalog. Repeat `--term-pdf` for each term
 whose missing titles should be included. A previous year's translation is
-reused only when the normalized course code and title match the PDF. These
-fallbacks have no credits, OBS links or inferred program membership.
+reused only when the normalized course code and title match the PDF.
+The export keeps the current program requirements unchanged.
+
+### Alternative curricula
+
+The year selector on an OBS program page exposes earlier curricula and
+parallel tracks such as YU-COOP. Pass each program's `curSunit` followed by
+the option values from `#cmbYillar`. For example, run the following commands
+from this directory to recover the fall 2026 courses.
+
+```bash
+node src/yu_data/obs/alternatives.mjs dist/obs/2026-2027 \
+  104:402845 401159:402844,402964 101:402835 401258:402834 \
+  71:402938 72:402714 401216:402522 401109:402700
+uv run yu-data export-catalog --academic-year 2026-2027 \
+  --term-pdf data/raw/2026-2027-GUZ-DONEMI-ACILAN-DERSLER.pdf
+```
+
+The browser saves each selected grid separately in `dist/obs/<year>/alternatives/`.
+Rerunning skips saved grids. The exporter only fills records missing both
+credits and links. It requires matching code and title and skips conflicting
+credit values. A matching empty course group can confirm credits. Only an
+actual course row can supply the link. Shared courses use their centralized OBS
+listing when available. Within each source the newest matching curriculum
+takes priority. Ties with different IDs leave the link blank. Historical
+credits reflect that curriculum and may differ from those assigned to a newer course with the same name.
 
 ## Crawl scope (v1)
 
