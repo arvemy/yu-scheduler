@@ -368,6 +368,7 @@ html [data-sonner-toaster] {
 html [data-sonner-toast][data-styled='true'] {
 	--toast-tint: var(--color-primary-soft);
 	--toast-ink: var(--color-primary);
+	pointer-events: auto; /* An open dialog turns them off for the page */
 	gap: 12px;
 	padding: 12px;
 	box-shadow: var(--shadow-popover);

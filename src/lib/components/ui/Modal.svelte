@@ -25,6 +25,22 @@
 		actions?: Snippet;
 	} = $props();
 
+	// Toasts are drawn over the dialog: using one, such as its undo, keeps it open.
+	const keepForToasts = (event: Event) => {
+		if ((event.target as Element | null)?.closest?.('[data-sonner-toaster]'))
+			event.preventDefault();
+	};
+
+	// Start in the first field, or else on the dialog itself. The close button comes
+	// first in the order, and a focus ring there would draw the eye to leaving.
+	let content = $state<HTMLElement | null>(null);
+	const focusFirst = (event: Event) => {
+		event.preventDefault();
+		(
+			content?.querySelector<HTMLElement>('input[type="text"], input[type="search"]') ?? content
+		)?.focus();
+	};
+
 	const widths = {
 		sm: 'md:max-w-[480px]',
 		md: 'md:max-w-[536px]',
@@ -38,6 +54,9 @@
 		<Dialog.Overlay class="modal-overlay fixed inset-0 bg-scrim" />
 		<!-- A sheet from the bottom edge on phones, a centred dialog from md up. -->
 		<Dialog.Content
+			bind:ref={content}
+			onInteractOutside={keepForToasts}
+			onOpenAutoFocus={focusFirst}
 			class={[
 				'modal fixed inset-x-0 bottom-0 flex max-h-[calc(100dvh-48px)] flex-col gap-4 rounded-t-2xl bg-surface p-5 pt-3 shadow-dialog outline-none',
 				'md:inset-0 md:m-auto md:h-fit md:w-[calc(100vw-48px)] md:gap-5 md:rounded-2xl md:p-7',

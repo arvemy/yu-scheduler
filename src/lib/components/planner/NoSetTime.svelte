@@ -2,14 +2,20 @@
 	import { Clock } from '@lucide/svelte';
 	import { i18n, t } from '#lib/i18n/index.js';
 	import { courseColorStyle, sectionLabel } from '#lib/planner/labels.js';
-	import type { Planner } from '#lib/planner/planner.svelte.js';
 	import { courseTitle } from '#lib/planner/titles.js';
+	import type { UntimedSection } from '#lib/planner/week.js';
+	import type { CourseMeta } from '#lib/types/index.js';
+	import type { CourseColor } from '#lib/utils/colors.js';
 
 	let {
-		planner,
+		untimed,
+		meta,
+		colors,
 		full = false
 	}: {
-		planner: Planner;
+		untimed: UntimedSection[];
+		meta: Record<string, CourseMeta>;
+		colors: Record<string, CourseColor>;
 		/** Grow to show every course, instead of scrolling a long list */
 		full?: boolean;
 	} = $props();
@@ -23,14 +29,14 @@
 		{t('planner.noSetTime')}
 	</p>
 	<ul class={['flex min-w-0 flex-1 flex-wrap gap-1.5', !full && 'max-h-27 overflow-y-auto']}>
-		{#each planner.untimed as { course, section } (course)}
+		{#each untimed as { course, section } (course)}
 			<li
 				class="flex h-8 min-w-60 flex-1 items-center gap-2.5 rounded-sm border-l-4 border-(--accent) bg-(--soft) px-3 text-(--ink)"
-				style={courseColorStyle(planner.colors[course])}
+				style={courseColorStyle(colors[course])}
 			>
 				<span class="font-bold">{course}</span>
 				<span class="min-w-0 flex-1 truncate font-medium">
-					{courseTitle(planner.meta[course], i18n.locale)}
+					{courseTitle(meta[course], i18n.locale)}
 				</span>
 				<span class="font-[560]">
 					{section ? sectionLabel(section) : t('planner.list.anySection')}
