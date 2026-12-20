@@ -32,6 +32,14 @@
       "akts": 6,
       "curriculum": "https://feng.yasar.edu.tr/wp-content/uploads/2026/04/YU-COOP_Feng_Ek1.pdf#page=5"
     },
+    "MRRP 2033": {
+      "akts": 4,
+      "curriculum": {
+        "tr": "https://obs.yasar.edu.tr/oibs/bologna/progCourses.aspx?curSunit=401159&lang=tr",
+        "en": "https://obs.yasar.edu.tr/oibs/bologna/progCourses.aspx?curSunit=401159&lang=en",
+        "year": "2025–2026"
+      }
+    },
     "SE 4851": {
       "akts": 6,
       "curriculum": "https://feng.yasar.edu.tr/wp-content/uploads/2026/04/YU-COOP_Feng_Ek1.pdf#page=7"

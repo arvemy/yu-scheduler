@@ -37,7 +37,7 @@ test('Turkish planner renders untranslated titles and opens course-specific OBS 
 });
 
 for (const locale of ['tr', 'en']) {
-	test(`CO-OP credits and curriculum link in ${locale}`, async ({ page }) => {
+	test(`Curriculum links and year selection in ${locale}`, async ({ page }) => {
 		await page.addInitScript((language) => {
 			localStorage.setItem('yuScheduler:welcomeDismissed', 'true');
 			localStorage.setItem('yuScheduler:locale', language);
@@ -63,5 +63,20 @@ for (const locale of ['tr', 'en']) {
 			'href',
 			'https://feng.yasar.edu.tr/wp-content/uploads/2026/04/YU-COOP_Feng_Ek1.pdf#page=7'
 		);
+
+		await page.keyboard.press('Escape');
+		await search.fill('MRRP 2033');
+		await page.getByRole('option', { name: /MRRP 2033/ }).click();
+		await search.press('Escape');
+		await page
+			.getByRole('button', { name: tr ? /MRRP 2033.*Şube seçin/ : /MRRP 2033.*Choose a section/ })
+			.click();
+		await expect(link).toHaveAttribute(
+			'href',
+			`https://obs.yasar.edu.tr/oibs/bologna/progCourses.aspx?curSunit=401159&lang=${locale}`
+		);
+		const hint = tr ? '2025–2026 müfredatını seçin.' : 'Select the 2025–2026 curriculum.';
+		await expect(page.getByText(hint, { exact: true })).toBeVisible();
+		await expect(link).toHaveAccessibleDescription(hint);
 	});
 }

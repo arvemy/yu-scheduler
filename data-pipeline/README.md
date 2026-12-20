@@ -151,7 +151,9 @@ MIT License. See [LICENSE](LICENSE).
 ### Course credits from published curricula
 
 `data/course-overrides.json` is keyed by academic year and normalized course
-code. Each entry supplies a credit value and the official PDF page. The
+code. Each entry supplies a credit value and either a PDF URL or a program
+page with `tr`, `en` URLs and a `year` to select. MRRP 2033 appears in the
+2025–2026 program under third- and fourth-semester electives. The
 exporter applies these after OBS and the term PDF. It fills only missing
 fields on existing courses. The planner prefers an OBS link in either
 language over a curriculum link.

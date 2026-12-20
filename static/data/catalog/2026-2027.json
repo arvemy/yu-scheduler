@@ -46736,6 +46736,11 @@
       "obs": {
         "tr": null,
         "en": null
+      },
+      "curriculum": {
+        "tr": "https://obs.yasar.edu.tr/oibs/bologna/progCourses.aspx?curSunit=401159&lang=tr",
+        "en": "https://obs.yasar.edu.tr/oibs/bologna/progCourses.aspx?curSunit=401159&lang=en",
+        "year": "2025–2026"
       }
     },
     "MRRP 2203": {
