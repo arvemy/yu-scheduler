@@ -207,6 +207,15 @@ export function validateSavedSchedule(value: unknown): ValidationResult<SavedSch
 		courseOptionGroups = groupsResult.data;
 	}
 
+	let sectionChoices: Record<string, string | null> | undefined;
+	if (value.sectionChoices !== undefined) {
+		const choicesResult = validateSectionChoices(value.sectionChoices);
+		if (!choicesResult.success) {
+			return { success: false, error: `SavedSchedule.sectionChoices: ${choicesResult.error}` };
+		}
+		sectionChoices = choicesResult.data;
+	}
+
 	const scheduleDataResult = validateScheduleData(value.scheduleData);
 	if (!scheduleDataResult.success) {
 		return { success: false, error: `SavedSchedule.scheduleData: ${scheduleDataResult.error}` };
@@ -233,6 +242,7 @@ export function validateSavedSchedule(value: unknown): ValidationResult<SavedSch
 			term: value.term,
 			selectedCourses: coursesResult.data!,
 			...(courseOptionGroups ? { courseOptionGroups } : {}),
+			...(sectionChoices ? { sectionChoices } : {}),
 			scheduleData: scheduleDataResult.data!,
 			blockedHours: blockedResult.data!,
 			activeScheduleIndex: value.activeScheduleIndex,

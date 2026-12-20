@@ -1,4 +1,9 @@
-import { normalizeCode, orConnectionsFromGroups } from '#lib/scheduler/selection.js';
+import {
+	normalizeCode,
+	orConnectionsFromGroups,
+	sectionChoicesFromSchedule,
+	type SectionChoices
+} from '#lib/scheduler/selection.js';
 import type {
 	BlockedHour,
 	CatalogData,
@@ -23,6 +28,27 @@ export const scheduleKey = (schedule: Schedule | null | undefined): string =>
 const savedUnits = ({ selectedCourses, courseOptionGroups }: SavedSchedule): Unit[] =>
 	toUnits(selectedCourses, orConnectionsFromGroups(courseOptionGroups));
 
+/**
+ * The sections to ask for when a saved schedule is loaded. Older ones don't say
+ * which were chosen, so the saved sections are. With alternatives that could leave
+ * no room for the ones that were not picked, so then nothing is chosen.
+ */
+export const savedChoices = (saved: SavedSchedule): SectionChoices => {
+	if (saved.sectionChoices) return saved.sectionChoices;
+	if (saved.courseOptionGroups?.length) return {};
+	const schedule = savedPlan(saved);
+	return schedule
+		? sectionChoicesFromSchedule({ ...saved.scheduleData, schedules: [schedule] }, 0)
+		: {};
+};
+
+const choicesKey = (choices: SectionChoices): string =>
+	JSON.stringify(
+		Object.entries(choices)
+			.filter(([, section]) => section)
+			.sort(([a], [b]) => (a < b ? -1 : 1))
+	);
+
 const planKey = (
 	schedule: Schedule | null,
 	units: readonly Unit[],
@@ -35,17 +61,19 @@ const planKey = (
 	]);
 
 /** Whether loading the saved schedule would bring back what is on screen: the same
- * sections, courses and alternatives, and blocked hours. */
+ * sections, courses and alternatives, section choices and blocked hours. */
 export const isSavedCopy = (
 	saved: SavedSchedule,
 	now: {
 		term: string | null;
 		schedule: Schedule | null;
 		units: readonly Unit[];
+		choices: SectionChoices;
 		blocked: readonly BlockedHour[];
 	}
 ): boolean =>
 	saved.term === now.term &&
+	(!saved.sectionChoices || choicesKey(saved.sectionChoices) === choicesKey(now.choices)) &&
 	planKey(savedPlan(saved), savedUnits(saved), saved.blockedHours) ===
 		planKey(now.schedule, now.units, now.blocked);
 

@@ -153,6 +153,31 @@ test.describe('on a phone', () => {
 		await expect(heading(page, 'Plan B')).toBeVisible();
 	});
 
+	test('goes back to the current term when the last schedule of another is deleted', async ({
+		page
+	}) => {
+		await page.goto('/');
+		await addBoth(page);
+		await button(page, 'Save').click();
+		await page.getByLabel('Schedule name').fill('Plan A');
+		await button(page, 'Save schedule').click();
+		await expect(button(page, 'Saved')).toBeVisible();
+		await page.evaluate(() => {
+			const key = 'yuscheduler_saved_schedules';
+			const [plan] = JSON.parse(localStorage.getItem(key)!) as object[];
+			const old = { ...plan, id: 'old', name: 'Old plan', term: '2024-2025 Spring' };
+			localStorage.setItem(key, JSON.stringify([plan, old]));
+		});
+
+		await button(page, 'Saved').click();
+		await button(page, 'Term: Fall 2025–2026').click();
+		await page.getByRole('menuitemradio', { name: 'Spring 2024–2025' }).click();
+		await button(page, 'Options for Old plan').click();
+		await button(page, 'Delete').click();
+		await button(page, 'Delete schedule').click();
+		await expect(heading(page, 'Plan A')).toBeVisible();
+	});
+
 	test('changes the week and the language in the settings', async ({ page }) => {
 		await page.goto('/');
 		await expect(button(page, /^Saturday/)).toHaveCount(0);

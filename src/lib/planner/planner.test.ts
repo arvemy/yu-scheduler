@@ -12,6 +12,10 @@ const data: Record<string, SessionData[]> = {
 		session('Tuesday', '08:40', '09:30', '2'),
 		session('Friday', '08:40', '09:30', '3')
 	],
+	// Each alternative fits one section of F 1 only.
+	'F 1': [session('Monday', '10:40', '11:30', 'A'), session('Tuesday', '10:40', '11:30', 'B')],
+	'G 1': [session('Monday', '10:40', '11:30', '1')],
+	'H 1': [session('Tuesday', '10:40', '11:30', '1')],
 	'B 1': [session('Wednesday', '08:40', '09:30', '1')],
 	'C 1': [session('Wednesday', '08:40', '09:30', '1')],
 	'D 1': [session(null, null, null, '1')],
@@ -140,6 +144,32 @@ describe('Planner', () => {
 		await settle(planner);
 		expect(planner.courses).toEqual(['A 1', 'B 1']);
 		expect(planner.blocked).toEqual([]);
+	});
+
+	it.each([undefined, {}])('reopens alternatives with every schedule (%s)', async (choices) => {
+		const planner = await start({ selectedCourses: ['F 1', 'G 1', 'H 1'] });
+		planner.makeAlternatives('G 1', 'H 1');
+		await settle(planner);
+		expect(planner.schedules).toHaveLength(2);
+		planner.step(1);
+		const shown = planner.schedule!;
+		const saved = {
+			id: 's',
+			name: 'Plan',
+			term: TERM,
+			selectedCourses: planner.courses,
+			courseOptionGroups: [['G 1', 'H 1']],
+			...(choices && { sectionChoices: choices }),
+			scheduleData: { ...planner.result!, schedules: [shown] },
+			blockedHours: [],
+			activeScheduleIndex: 0,
+			savedAt: 1
+		};
+		planner.clear();
+		planner.openSaved(saved, () => {});
+		await settle(planner);
+		expect(planner.schedules).toHaveLength(2);
+		expect(planner.schedule).toEqual(shown);
 	});
 
 	it('ignores changes until the stored selection is restored', async () => {

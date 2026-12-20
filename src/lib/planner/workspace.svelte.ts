@@ -129,12 +129,12 @@ export class Workspace {
 	saved = $state.raw(getSavedSchedules());
 
 	/** The saved copy of the schedule and the choices on screen, if there is one */
-	savedCopy = $derived.by(() => {
-		const { schedule, term, units, blocked } = this.planner;
-		if (!schedule) return null;
-		const now = { schedule, term, units, blocked };
-		return this.saved.find((item) => isSavedCopy(item, now)) ?? null;
-	});
+	savedCopy = $derived.by(() => this.saved.find((item) => this.isOnScreen(item)) ?? null);
+
+	/** Whether there is nothing a saved schedule would change when loaded */
+	isOnScreen(item: SavedSchedule): boolean {
+		return this.planner.schedule !== null && isSavedCopy(item, this.planner);
+	}
 
 	refreshSaved(): void {
 		this.saved = getSavedSchedules();
@@ -142,7 +142,7 @@ export class Workspace {
 
 	/** Save the schedule on screen. `download` is offered when that fails. */
 	save(name: string, replace: SavedSchedule | undefined, download: () => void): void {
-		const { result, schedule, term, units, blocked } = this.planner;
+		const { result, schedule, term, units, choices, blocked } = this.planner;
 		if (!result || !schedule || !term) return;
 		const { courses, or } = fromUnits(units);
 		const groups = buildOptionGroups(courses, or);
@@ -153,6 +153,7 @@ export class Workspace {
 					term,
 					selectedCourses: courses,
 					...(groups.length > 0 && { courseOptionGroups: groups }),
+					sectionChoices: choices,
 					scheduleData: { ...result, schedules: [schedule] },
 					blockedHours: blocked,
 					activeScheduleIndex: 0

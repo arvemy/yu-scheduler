@@ -6,7 +6,7 @@
 	import TextField from '#lib/components/ui/TextField.svelte';
 	import { t } from '#lib/i18n/index.js';
 	import type { Workspace } from '#lib/planner/workspace.svelte.js';
-	import { courseMetaOf, savedColors, savedPlan, scheduleKey } from '#lib/planner/saved.js';
+	import { courseMetaOf, savedColors } from '#lib/planner/saved.js';
 	import { loadCatalog } from '#lib/scheduler/api.js';
 	import { loadCourseColors } from '#lib/storage/courseColors.js';
 	import type { CourseMeta, SavedSchedule } from '#lib/types/index.js';
@@ -51,15 +51,20 @@
 		| { kind: 'deleteAll' };
 	let view = $state.raw<View>({ kind: 'list' });
 
-	let term = $state(untrack(() => planner.term ?? saved[0]?.term ?? ''));
+	let chosenTerm = $state(untrack(() => planner.term));
 	const terms = $derived([
 		...planner.terms.filter((option) => option === planner.term || hasSaved(option)),
 		...new Set(saved.map((item) => item.term).filter((option) => !planner.terms.includes(option)))
 	]);
 	const hasSaved = (option: string) => saved.some((item) => item.term === option);
+	/** Deleting the last schedule of a term can take the term out of the list. */
+	const term = $derived(
+		chosenTerm !== null && terms.includes(chosenTerm)
+			? chosenTerm
+			: (planner.term ?? saved[0]?.term ?? '')
+	);
 	const termName = $derived(term ? translateTerm(term, t) : '');
 	const shown = $derived(saved.filter((item) => item.term === term));
-	const currentKey = $derived(scheduleKey(planner.schedule));
 
 	let meta = $state.raw<Record<string, CourseMeta> | null>(null);
 	$effect(() => {
@@ -160,7 +165,7 @@
 					</DropdownMenu.Trigger>
 					<DropdownMenu.Portal>
 						<DropdownMenu.Content class="menu w-64" align="start" sideOffset={8}>
-							<DropdownMenu.RadioGroup bind:value={term}>
+							<DropdownMenu.RadioGroup bind:value={() => term, (value) => (chosenTerm = value)}>
 								{#each terms as option (option)}
 									<DropdownMenu.RadioItem
 										value={option}
@@ -191,7 +196,7 @@
 						saved={schedule}
 						{meta}
 						{colors}
-						current={term === planner.term && scheduleKey(savedPlan(schedule)) === currentKey}
+						current={workspace.isOnScreen(schedule)}
 						offered={planner.terms.includes(schedule.term)}
 						{downloading}
 						touch={page}

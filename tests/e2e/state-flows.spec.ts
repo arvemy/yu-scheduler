@@ -146,7 +146,10 @@ test('a schedule counts as saved only with the same blocked hours', async ({ pag
 	await friday.click();
 	await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeEnabled();
 	await expect(classBlock(page, 'MATH 101')).toBeVisible();
-	await friday.click();
+
+	const dialog = await openSaved(page);
+	await dialog.getByRole('button', { name: 'Load schedule' }).click();
+	await expect(friday).toHaveAttribute('aria-pressed', 'false');
 	await expect(page.getByRole('button', { name: 'Saved', exact: true })).toBeVisible();
 });
 

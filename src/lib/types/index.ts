@@ -61,6 +61,8 @@ export interface SavedSchedule {
 	selectedCourses: string[];
 	/** Optional "OR" groups saved with the schedule (ordered preferences). */
 	courseOptionGroups?: string[][];
+	/** The sections asked for, by course. Missing from schedules saved before it was kept. */
+	sectionChoices?: Record<string, string | null>;
 	scheduleData: ScheduleData;
 	blockedHours: BlockedHour[];
 	activeScheduleIndex: number;

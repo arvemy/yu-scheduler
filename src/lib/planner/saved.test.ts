@@ -55,10 +55,13 @@ describe('saved schedules', () => {
 			activeScheduleIndex: 0,
 			savedAt: 1
 		};
-		const now = { term: 'Fall', schedule: shown, units: [['B 1', 'A 0']], blocked };
+		const now = { term: 'Fall', schedule: shown, units: [['B 1', 'A 0']], choices: {}, blocked };
 		expect(isSavedCopy(saved, now)).toBe(true);
 		expect(isSavedCopy(saved, { ...now, term: 'Spring' })).toBe(false);
 		expect(isSavedCopy(saved, { ...now, blocked: [] })).toBe(false);
+		const chosen = { ...saved, sectionChoices: { 'A 0': '1', 'B 1': null } };
+		expect(isSavedCopy(chosen, now)).toBe(false);
+		expect(isSavedCopy(chosen, { ...now, choices: { 'A 0': '1' } })).toBe(true);
 		expect(isSavedCopy(saved, { ...now, units: [['A 0']] })).toBe(false);
 		expect(isSavedCopy(saved, { ...now, units: [['A 0', 'B 1', 'C 1']] })).toBe(false);
 	});

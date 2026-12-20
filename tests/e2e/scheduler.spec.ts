@@ -69,6 +69,7 @@ test('ends a blocked day at the last row shown', async ({ page }) => {
 test('blocks a range of slots by dragging, and one with the keyboard', async ({ page }) => {
 	await page.goto('/');
 	const slot = (name: string) => page.getByRole('button', { name: `Block ${name}` });
+	await expect(slot('Thursday 08:40')).toBeEnabled();
 	await slot('Thursday 08:40').hover();
 	await page.mouse.down();
 	await slot('Friday 09:40').hover();

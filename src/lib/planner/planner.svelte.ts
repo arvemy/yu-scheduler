@@ -4,7 +4,6 @@ import {
 	buildGenerateRequest,
 	loadTermSelection,
 	orConnectionsFromGroups,
-	sectionChoicesFromSchedule,
 	type SectionChoices
 } from '#lib/scheduler/selection.js';
 import { generateSchedule, type CancelablePromise } from '#lib/scheduler/workerClient.js';
@@ -25,7 +24,7 @@ import { storeJson } from '#lib/utils/storage.js';
 import { getLatestTerm } from '#lib/utils/term.js';
 import { diagnose, findMissing, issueCourses, type Issue } from './diagnose.js';
 import { buildSections, slotKey, type Section } from './meetings.js';
-import { courseMetaOf, savedPlan, scheduleKey } from './saved.js';
+import { courseMetaOf, savedChoices, savedPlan, scheduleKey } from './saved.js';
 import { untimedSections } from './week.js';
 import { assignUnitColors, fromUnits, joinUnits, regroup, toUnits, type Unit } from './units.js';
 
@@ -286,7 +285,7 @@ export class Planner {
 		this.#index = 0;
 		this.#change({
 			units: toUnits(saved.selectedCourses, orConnectionsFromGroups(saved.courseOptionGroups)),
-			choices: sectionChoicesFromSchedule(this.#result, 0),
+			choices: savedChoices(saved),
 			blocked: saved.blockedHours ?? []
 		});
 	}
