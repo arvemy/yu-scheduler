@@ -16,8 +16,8 @@
 		open?: boolean;
 		onOpenChange?: (open: boolean) => void;
 		title: string;
-		/** Widest the dialog gets: 480, 536 or 788px. */
-		size?: 'sm' | 'md' | 'lg';
+		/** Widest the dialog gets: 480, 536, 788 or 816px. */
+		size?: 'sm' | 'md' | 'lg' | 'xl';
 		/** Use `alertdialog` to confirm something that can't be undone. */
 		role?: 'dialog' | 'alertdialog';
 		children: Snippet;
@@ -25,7 +25,12 @@
 		actions?: Snippet;
 	} = $props();
 
-	const widths = { sm: 'md:max-w-[480px]', md: 'md:max-w-[536px]', lg: 'md:max-w-[788px]' };
+	const widths = {
+		sm: 'md:max-w-[480px]',
+		md: 'md:max-w-[536px]',
+		lg: 'md:max-w-[788px]',
+		xl: 'md:max-w-[816px]'
+	};
 </script>
 
 <Dialog.Root bind:open {onOpenChange}>

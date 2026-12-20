@@ -41,3 +41,15 @@ export const mockCourseApi = async (page: Page) => {
 		});
 	});
 };
+
+/** Find a course in the desktop planner and add it. */
+export const addCourse = async (page: Page, query: string, course: RegExp) => {
+	const search = page.getByRole('combobox', { name: 'Search by course code or name' });
+	await search.fill(query);
+	await page.getByRole('option', { name: course }).click();
+	await search.press('Escape');
+};
+
+/** The block of a course on the week. */
+export const classBlock = (page: Page, course: string) =>
+	page.getByRole('button', { name: new RegExp(`^${course}.* S01`) });

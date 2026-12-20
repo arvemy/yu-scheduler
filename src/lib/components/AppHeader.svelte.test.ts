@@ -43,7 +43,7 @@ describe('AppHeader', () => {
 		);
 		expect(screen.getByRole('button', { name: 'About' })).toBeInTheDocument();
 		expect(screen.getByRole('combobox', { name: /Switch language/ })).toBeInTheDocument();
-		expect(screen.getByRole('combobox', { name: 'Fall 2025-2026' })).toBeInTheDocument();
+		expect(screen.getByRole('combobox', { name: 'Fall 2025–2026' })).toBeInTheDocument();
 	});
 
 	it('shows a term loading error state', () => {

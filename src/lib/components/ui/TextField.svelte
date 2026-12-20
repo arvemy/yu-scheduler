@@ -28,7 +28,7 @@
 
 <div
 	class={[
-		'group flex h-11 w-full items-center gap-2.5 rounded-md border bg-surface px-3 transition-shadow',
+		'group flex h-11 w-full items-center gap-2 rounded-md border bg-surface px-3 transition-shadow',
 		'focus-within:ring-3',
 		invalid
 			? 'border-danger focus-within:ring-danger-soft'
@@ -45,7 +45,7 @@
 		{...rest}
 		{type}
 		aria-invalid={invalid || undefined}
-		class="h-full min-w-0 flex-1 bg-transparent text-base font-regular tracking-snug text-ink outline-none placeholder:text-ink-muted pointer-coarse:text-[1rem] [&::-webkit-search-cancel-button]:hidden"
+		class="h-full min-w-0 flex-1 bg-transparent text-base font-regular tracking-snug text-ellipsis text-ink outline-none placeholder:text-ink-muted pointer-coarse:text-[1rem] [&::-webkit-search-cancel-button]:hidden"
 	/>
 	{#if type === 'search' && value}
 		<button
@@ -58,7 +58,7 @@
 		</button>
 	{:else if type === 'search' && shortcut}
 		<kbd
-			class="flex h-5.5 min-w-5.5 shrink-0 items-center justify-center rounded-xs border border-border px-1 font-sans text-xs text-ink-muted group-focus-within:hidden pointer-coarse:hidden"
+			class="-mr-1 flex h-5.5 min-w-5.5 shrink-0 items-center justify-center rounded-xs border border-border px-1 font-sans text-xs text-ink-muted group-focus-within:hidden pointer-coarse:hidden"
 			aria-hidden="true"
 		>
 			{shortcut}

@@ -57,16 +57,16 @@ describe('colorForCourse', () => {
 });
 
 describe('assignCourseColors', () => {
-	const codes = Array.from({ length: 10 }, (_, i) => `COMP ${i}`);
+	const codes = Array.from({ length: 18 }, (_, i) => `COMP ${i}`);
 
-	it('gives eight courses eight different colours', () => {
-		const colors = assignCourseColors(codes.slice(0, 8));
+	it('gives sixteen courses sixteen different colours', () => {
+		const colors = assignCourseColors(codes.slice(0, 16));
 		expect(new Set(Object.values(colors)).size).toBe(COURSE_COLORS.length);
 	});
 
-	it('repeats the least used colours after the eighth course', () => {
+	it('repeats the least used colours after the sixteenth course', () => {
 		const colors = assignCourseColors(codes);
-		expect([colors['COMP 8'], colors['COMP 9']]).toEqual(['blue', 'green']);
+		expect([colors['COMP 16'], colors['COMP 17']]).toEqual(['blue', 'green']);
 	});
 
 	it('keeps colours when courses are added, removed or reordered', () => {

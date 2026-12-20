@@ -155,12 +155,12 @@ export const loadCatalog = async (term?: string | null): Promise<CatalogData> =>
 	const cached = catalogCache.get(year);
 	if (cached) return cached;
 
-	let catalog: CatalogData;
 	try {
-		catalog = await fetchJson<CatalogData>(withBase(`/data/catalog/${year}.json`));
+		const catalog = await fetchJson<CatalogData>(withBase(`/data/catalog/${year}.json`));
+		catalogCache.set(year, catalog);
+		return catalog;
 	} catch {
-		catalog = emptyCatalog(year);
+		// Not cached, so that reloading after a connection problem tries again.
+		return emptyCatalog(year);
 	}
-	catalogCache.set(year, catalog);
-	return catalog;
 };

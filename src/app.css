@@ -119,6 +119,38 @@
 	--color-course-lime-soft: #e9f5c6;
 	--color-course-lime-mid: #bfdb78;
 	--color-course-lime-ink: #445a0c;
+	--color-course-indigo: #4641c7;
+	--color-course-indigo-soft: #c6cbfe;
+	--color-course-indigo-mid: #9ba2f5;
+	--color-course-indigo-ink: #221f6d;
+	--color-course-grass: #23881a;
+	--color-course-grass-soft: #ade8a9;
+	--color-course-grass-mid: #76cc72;
+	--color-course-grass-ink: #0d4109;
+	--color-course-magenta: #c03bc9;
+	--color-course-magenta-soft: #efc2f6;
+	--color-course-magenta-mid: #de8ee8;
+	--color-course-magenta-ink: #611167;
+	--color-course-amber: #a86a00;
+	--color-course-amber-soft: #fdd07c;
+	--color-course-amber-mid: #f4b443;
+	--color-course-amber-ink: #5b3602;
+	--color-course-teal: #06726e;
+	--color-course-teal-soft: #97ddd8;
+	--color-course-teal-mid: #55bbb5;
+	--color-course-teal-ink: #003937;
+	--color-course-coral: #ec4d33;
+	--color-course-coral-soft: #fec0ad;
+	--color-course-coral-mid: #fa9073;
+	--color-course-coral-ink: #6f1b0d;
+	--color-course-slate: #4f5f71;
+	--color-course-slate-soft: #c5d1de;
+	--color-course-slate-mid: #95a7ba;
+	--color-course-slate-ink: #233242;
+	--color-course-brown: #844e2f;
+	--color-course-brown-soft: #dfc1a9;
+	--color-course-brown-mid: #c39370;
+	--color-course-brown-ink: #4b2916;
 
 	/* Type, in rem so it follows the reader's browser font size. Each size sets
 	 * its own line height. */
@@ -269,7 +301,8 @@
 	}
 
 	/* Menus and selects: .menu on the content, .menu-item on each item. bits-ui
-	 * marks the hovered or keyboard item with data-highlighted. */
+	 * marks the hovered or keyboard item with data-highlighted, and data-selected in
+	 * a Command list. Set data-checked where bits-ui has no checked state. */
 	.menu {
 		@apply rounded-xl border border-border bg-surface p-2 shadow-popover outline-none;
 		z-index: var(--z-popover);
@@ -289,11 +322,11 @@
 		@apply min-h-12;
 	}
 
-	.menu-item[data-highlighted] {
+	.menu-item:is([data-highlighted], :where([data-command-item])[data-selected]) {
 		@apply bg-canvas;
 	}
 
-	.menu-item:is([data-selected], [data-state='checked']) {
+	.menu-item:is([data-checked], [data-state='checked']) {
 		@apply bg-primary-soft text-primary;
 		font-weight: 600;
 	}
