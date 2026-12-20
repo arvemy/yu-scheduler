@@ -3,7 +3,6 @@ import type { AssetPath } from '$app/types';
 import type { CatalogData, SessionData, TermManifestEntry } from '#lib/types/index.js';
 import { ErrorCodes, ERROR_MESSAGES } from '#lib/scheduler/errorCodes.js';
 import {
-	buildEligibleSections,
 	findMatchingSuffix,
 	getFileFromTerm,
 	getTermNameFromFile,
@@ -94,48 +93,6 @@ export const loadTermData = async (
 	return { term: entry.term, data: mapped };
 };
 
-export const getCourses = async (term?: string | null): Promise<Record<string, string[]>> => {
-	try {
-		const { data } = await loadTermData(term);
-		const groupedCourses: Record<string, string[]> = {};
-
-		for (const course of Object.keys(data)) {
-			if (typeof course !== 'string') continue;
-			const trimmed = course.trim();
-			if (!trimmed) continue;
-			const parts = trimmed.split(/\s+/);
-			if (parts.length < 2) continue;
-			const prefix = parts[0];
-			if (!groupedCourses[prefix]) groupedCourses[prefix] = [];
-			groupedCourses[prefix].push(trimmed);
-		}
-
-		if (Object.keys(groupedCourses).length === 0) {
-			throw new SchedulerError(ErrorCodes.NO_COURSE_DATA);
-		}
-
-		return groupedCourses;
-	} catch (error) {
-		if (error instanceof SchedulerError) throw error;
-		throw new SchedulerError(ErrorCodes.FAILED_TO_LOAD_COURSES);
-	}
-};
-
-export const getSections = async (term?: string | null): Promise<Record<string, string[]>> => {
-	try {
-		const { data } = await loadTermData(term);
-		const eligibleSections = buildEligibleSections(data);
-		const sectionMap: Record<string, string[]> = {};
-		for (const [course, sections] of Object.entries(eligibleSections)) {
-			sectionMap[course] = sections.map(([section]) => section);
-		}
-		return sectionMap;
-	} catch (error) {
-		if (error instanceof SchedulerError) throw error;
-		throw new SchedulerError(ErrorCodes.FAILED_TO_LOAD_SECTIONS);
-	}
-};
-
 const emptyCatalog = (year: string): CatalogData => ({
 	academic_year: year,
 	courses: {},
@@ -155,12 +112,12 @@ export const loadCatalog = async (term?: string | null): Promise<CatalogData> =>
 	const cached = catalogCache.get(year);
 	if (cached) return cached;
 
-	let catalog: CatalogData;
 	try {
-		catalog = await fetchJson<CatalogData>(withBase(`/data/catalog/${year}.json`));
+		const catalog = await fetchJson<CatalogData>(withBase(`/data/catalog/${year}.json`));
+		catalogCache.set(year, catalog);
+		return catalog;
 	} catch {
-		catalog = emptyCatalog(year);
+		// Not cached, so that reloading after a connection problem tries again.
+		return emptyCatalog(year);
 	}
-	catalogCache.set(year, catalog);
-	return catalog;
 };

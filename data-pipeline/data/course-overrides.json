@@ -1,0 +1,52 @@
+{
+  "2026-2027": {
+    "CE 4851": {
+      "akts": 5,
+      "curriculum": "https://feng.yasar.edu.tr/wp-content/uploads/2026/04/YU-COOP_Feng_Ek1.pdf#page=1"
+    },
+    "EEE 4851": {
+      "akts": 6,
+      "curriculum": "https://feng.yasar.edu.tr/wp-content/uploads/2026/04/YU-COOP_Feng_Ek1.pdf#page=2"
+    },
+    "ESE 4851": {
+      "akts": 6,
+      "curriculum": "https://feng.yasar.edu.tr/wp-content/uploads/2026/04/YU-COOP_Feng_Ek1.pdf#page=3"
+    },
+    "IE 4851": {
+      "akts": 6,
+      "curriculum": "https://feng.yasar.edu.tr/wp-content/uploads/2026/04/YU-COOP_Feng_Ek1.pdf#page=4"
+    },
+    "INAR 4000": {
+      "akts": 28,
+      "curriculum": "https://inar.yasar.edu.tr/wp-content/uploads/2025/07/10_Ic-Mimarlik-ve-Cevre-Tasarimi-Bolumu_Mufredat_YU_COOP_2025-26_TR.pdf#page=2"
+    },
+    "LM 4050": {
+      "akts": 10,
+      "curriculum": "https://lm.yasar.edu.tr/wp-content/uploads/2026/06/LM-COOP-Mufredati-Guncel-12.05.2026.pdf#page=1"
+    },
+    "LM 4055": {
+      "akts": 7,
+      "curriculum": "https://lm.yasar.edu.tr/wp-content/uploads/2026/06/LM-COOP-Mufredati-Guncel-12.05.2026.pdf#page=1"
+    },
+    "ME 4851": {
+      "akts": 6,
+      "curriculum": "https://feng.yasar.edu.tr/wp-content/uploads/2026/04/YU-COOP_Feng_Ek1.pdf#page=5"
+    },
+    "MRRP 2033": {
+      "akts": 4,
+      "curriculum": {
+        "tr": "https://obs.yasar.edu.tr/oibs/bologna/progCourses.aspx?curSunit=401159&lang=tr",
+        "en": "https://obs.yasar.edu.tr/oibs/bologna/progCourses.aspx?curSunit=401159&lang=en",
+        "year": "2025–2026"
+      }
+    },
+    "SE 4851": {
+      "akts": 6,
+      "curriculum": "https://feng.yasar.edu.tr/wp-content/uploads/2026/04/YU-COOP_Feng_Ek1.pdf#page=7"
+    },
+    "SE 4852": {
+      "akts": 6,
+      "curriculum": "https://feng.yasar.edu.tr/wp-content/uploads/2026/04/YU-COOP_Feng_Ek1.pdf#page=7"
+    }
+  }
+}

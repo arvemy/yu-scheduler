@@ -63,7 +63,7 @@ describe('Scheduler Helpers', () => {
 			expect(section01![1].length).toBe(2); // Mon, Wed
 		});
 
-		it('excludes incomplete sessions', () => {
+		it('keeps sections without a complete time', () => {
 			const badData = {
 				BAD101: [
 					createSession('Monday', '', '10:00'), // Missing start
@@ -71,7 +71,7 @@ describe('Scheduler Helpers', () => {
 				]
 			};
 			const result = buildEligibleSections(badData);
-			expect(result['BAD101'].length).toBe(0);
+			expect(result['BAD101'].length).toBe(1);
 		});
 	});
 

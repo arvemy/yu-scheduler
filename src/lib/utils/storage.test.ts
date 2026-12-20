@@ -3,7 +3,6 @@ import {
 	parseStoredJson,
 	storeJson,
 	validateBlockedHours,
-	validateLastGenerated,
 	validateSavedSchedule,
 	validateScheduleData,
 	validateSelectedCourses
@@ -88,14 +87,6 @@ describe('storage validators', () => {
 			});
 			expect(result.success).toBe(true);
 			expect(result.data?.courseOptionGroups).toEqual([['MATH 101', 'PHYS 101']]);
-		});
-	});
-
-	describe('validateLastGenerated', () => {
-		it('accepts a null scheduleData', () => {
-			const result = validateLastGenerated({ term: 'X', selectedCourses: [], scheduleData: null });
-			expect(result.success).toBe(true);
-			expect(result.data?.scheduleData).toBeNull();
 		});
 	});
 });

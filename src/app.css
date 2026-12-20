@@ -3,7 +3,8 @@
 /*
  * Self-hosted Inter (variable, weights 100–900) with font-display: optional to
  * prevent CLS. Latin + Latin Extended subsets cover English and Turkish.
- * Files sourced from @fontsource-variable/inter.
+ * Files sourced from @fontsource-variable/inter. The Turkish letters of Latin
+ * Extended have a small file of their own, so that it can be preloaded.
  */
 @font-face {
 	font-family: 'Inter Variable';
@@ -21,11 +22,20 @@
 	font-style: normal;
 	font-weight: 100 900;
 	font-display: optional;
+	src: url('/fonts/inter-turkish.woff2') format('woff2');
+	unicode-range: U+011E-011F, U+0130, U+015E-015F;
+}
+
+@font-face {
+	font-family: 'Inter Variable';
+	font-style: normal;
+	font-weight: 100 900;
+	font-display: optional;
 	src: url('/fonts/inter-latin-ext.woff2') format('woff2');
 	unicode-range:
-		U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
-		U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
-		U+A720-A7FF;
+		U+0100-011D, U+0120-012F, U+0132-0151, U+0154-015D, U+0160-02BA, U+02BD-02C5, U+02C7-02CC,
+		U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+		U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 /* Fallback with size-adjust metrics tuned for Inter to minimize CLS. */
@@ -38,296 +48,421 @@
 	size-adjust: 107.4%;
 }
 
+/*
+ * Design tokens. Names and values match the "Design system" page in Paper, so a
+ * value changed there can be changed here under the same name. Tailwind builds
+ * utilities from them (`bg-primary`, `text-ink-muted`, `rounded-xl`, ...);
+ * `static` also emits every one as a CSS variable for scoped styles.
+ *
+ * Spacing is Tailwind's own 4px scale, which is the same as the design's.
+ */
+@theme static {
+	--font-sans: 'Inter Variable', 'Inter Fallback', system-ui, Arial, sans-serif;
+
+	/* Surfaces */
+	--color-surface: #ffffff;
+	--color-canvas: #f6f8fc;
+	--color-track: #f2f5fa;
+	--color-weekend: #edf2fc;
+	--color-badge: #e4eaf6;
+	--color-scrim: #11203b52;
+
+	/* Text and lines */
+	--color-ink: #192335;
+	--color-ink-muted: #58667a;
+	--color-border: #dfe5ec;
+	--color-control: #c5cfde;
+	--color-handle: #9ca8ba;
+	--color-blocked-line: #e3e8f0;
+	--color-blocked-preview: #dee5ef;
+
+	/* Primary */
+	--color-primary: #2854db;
+	--color-primary-hover: #1f45bc;
+	--color-primary-light: #77a1ff;
+	--color-primary-soft: #edf3ff;
+	--color-primary-ring: #e7eeff;
+	--color-primary-border: #b9cbfa;
+	--color-on-primary: #ffffff;
+
+	/* Status */
+	--color-success: #146549;
+	--color-success-soft: #d3f5e6;
+	--color-warning: #8a4b08;
+	--color-warning-soft: #ffefd6;
+	--color-danger: #b03c36;
+	--color-danger-hover: #95302b;
+	--color-danger-soft: #ffe9e5;
+	--color-danger-border: #efb4ad;
+
+	/* Courses: accent, soft fill, mid (small previews) and ink (text on soft) */
+	--color-course-blue: #467bea;
+	--color-course-blue-soft: #dfebff;
+	--color-course-blue-mid: #a8c7ff;
+	--color-course-blue-ink: #193e82;
+	--color-course-green: #1ca783;
+	--color-course-green-soft: #d1f3e6;
+	--color-course-green-mid: #8adbbf;
+	--color-course-green-ink: #115b49;
+	--color-course-purple: #9363d9;
+	--color-course-purple-soft: #ede2ff;
+	--color-course-purple-mid: #d0b6f6;
+	--color-course-purple-ink: #57358c;
+	--color-course-orange: #e38837;
+	--color-course-orange-soft: #ffe8ce;
+	--color-course-orange-mid: #ffc98f;
+	--color-course-orange-ink: #874416;
+	--color-course-pink: #da6182;
+	--color-course-pink-soft: #ffdee8;
+	--color-course-pink-mid: #f4a6bf;
+	--color-course-pink-ink: #87314e;
+	--color-course-cyan: #12a5c9;
+	--color-course-cyan-soft: #d3f3fb;
+	--color-course-cyan-mid: #86d9ee;
+	--color-course-cyan-ink: #0b5468;
+	--color-course-yellow: #d9b200;
+	--color-course-yellow-soft: #fff4bf;
+	--color-course-yellow-mid: #f2da66;
+	--color-course-yellow-ink: #665200;
+	--color-course-lime: #7a9e1f;
+	--color-course-lime-soft: #e9f5c6;
+	--color-course-lime-mid: #bfdb78;
+	--color-course-lime-ink: #445a0c;
+	--color-course-indigo: #4641c7;
+	--color-course-indigo-soft: #c6cbfe;
+	--color-course-indigo-mid: #9ba2f5;
+	--color-course-indigo-ink: #221f6d;
+	--color-course-grass: #23881a;
+	--color-course-grass-soft: #ade8a9;
+	--color-course-grass-mid: #76cc72;
+	--color-course-grass-ink: #0d4109;
+	--color-course-magenta: #c03bc9;
+	--color-course-magenta-soft: #efc2f6;
+	--color-course-magenta-mid: #de8ee8;
+	--color-course-magenta-ink: #611167;
+	--color-course-amber: #a86a00;
+	--color-course-amber-soft: #fdd07c;
+	--color-course-amber-mid: #f4b443;
+	--color-course-amber-ink: #5b3602;
+	--color-course-teal: #06726e;
+	--color-course-teal-soft: #97ddd8;
+	--color-course-teal-mid: #55bbb5;
+	--color-course-teal-ink: #003937;
+	--color-course-coral: #ec4d33;
+	--color-course-coral-soft: #fec0ad;
+	--color-course-coral-mid: #fa9073;
+	--color-course-coral-ink: #6f1b0d;
+	--color-course-slate: #4f5f71;
+	--color-course-slate-soft: #c5d1de;
+	--color-course-slate-mid: #95a7ba;
+	--color-course-slate-ink: #233242;
+	--color-course-brown: #844e2f;
+	--color-course-brown-soft: #dfc1a9;
+	--color-course-brown-mid: #c39370;
+	--color-course-brown-ink: #4b2916;
+
+	/* Type, in rem so it follows the reader's browser font size. Each size sets
+	 * its own line height. */
+	--text-xs: 0.75rem; /* 12 / 16 */
+	--text-xs--line-height: 1rem;
+	--text-sm: 0.8125rem; /* 13 / 18 */
+	--text-sm--line-height: 1.125rem;
+	--text-base: 0.875rem; /* 14 / 20 */
+	--text-base--line-height: 1.25rem;
+	--text-md: 0.9375rem; /* 15 / 22 */
+	--text-md--line-height: 1.375rem;
+	--text-lg: 1.125rem; /* 18 / 24 */
+	--text-lg--line-height: 1.5rem;
+	--text-xl: 1.4375rem; /* 23 / 29 */
+	--text-xl--line-height: 1.8125rem;
+	--text-2xl: 1.75rem; /* 28 / 34 */
+	--text-2xl--line-height: 2.125rem;
+
+	--font-weight-regular: 450;
+	--font-weight-medium: 550;
+	--font-weight-semibold: 620;
+	--font-weight-bold: 680;
+
+	--tracking-tight: -0.035em;
+	--tracking-snug: -0.015em;
+
+	--radius-xs: 4px;
+	--radius-sm: 7px;
+	--radius-md: 9px;
+	--radius-lg: 12px;
+	--radius-xl: 14px;
+	--radius-2xl: 20px;
+	--radius-full: 999px;
+
+	--shadow-popover: 0 12px 36px #1629471c, 0 2px 6px #18233a0d;
+	--shadow-dialog: 0 20px 60px #14243c29;
+	--shadow-focus: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-primary);
+
+	/* Smallest touch target, and the course panel (w-touch, w-panel, ...) */
+	--spacing-touch: 44px;
+	--container-panel: 368px;
+	--container-panel-compact: 320px;
+}
+
 :root {
 	color-scheme: light;
 
-	/* Primary Colors */
-	--primary: #1976d2;
-	--primary-light: #42a5f5;
-	--primary-dark: #1565c0;
-	--primary-contrast: #fff;
-	--primary-strong: #0d47a1;
-	--primary-soft: #e3f2fd;
-	--primary-soft-hover: #bbdefb;
-	--info: #0288d1;
-	/* Secondary accent (e.g. the mobile "Save" action) */
-	--secondary: #00897b;
-
-	/* Background Colors */
-	--bg: #f2f5fa;
-	--bg-secondary: #e3e9f7;
-	--surface: #ffffff;
-	--surface-elevated: #ffffff;
-
-	/* Text Colors */
-	--ink: #212121;
-	--ink-secondary: #555555;
-	--ink-muted: #5f5f5f;
-
-	/* Accent & Status Colors */
-	--error: #d32f2f;
-	--error-light: #ffebee;
-	--error-soft: #ffcdd2;
-	--success: #4caf50;
-	--success-dark: #2e7d32;
-	--success-bg: #e8f5e9;
-	--warning: #ff9800;
-	--warning-bg: #fff3e0;
-	--warning-text: #e65100;
-	--warning-soft: #fff8e1;
-	--warning-strong: #f57c00;
-	--ink-warm: #5d4037;
-	--neutral-700: #616161;
-	--neutral-800: #424242;
-
-	/* Borders */
-	--border: #e0e0e0;
-	--border-light: #eeeeee;
-
-	/* Gradients */
-	--gradient-primary: linear-gradient(135deg, #1976d2 0%, #42a5f5 100%);
-	--gradient-primary-hover: linear-gradient(135deg, #1565c0 0%, #1976d2 100%);
-
-	/* Pill radius (kept here; rounded-full utility covers the Tailwind side) */
-	--radius-full: 999px;
-
-	/* Spacing */
-	--space-xs: 4px;
-	--space-sm: 8px;
-	--space-md: 16px;
-	--space-lg: 24px;
-	--space-xl: 32px;
-
-	/* Transitions */
-	--transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-	--transition-fast: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
-
-	/* Timetable */
-	--timetable-cell-height: 72px;
-	--timetable-min-height: 600px;
-
-	/* Layout */
-	--safe-area-bottom: env(safe-area-inset-bottom, 0px);
-	--bottom-action-bar-offset: var(--space-sm);
-	--bottom-action-bar-space: 72px;
-	--modal-vertical-offset: 64px;
-
 	/* Layering */
-	--z-float: 900;
 	--z-overlay: 999;
 	--z-dialog: 1000;
-}
-
-/*
- * Bridge the design tokens above into Tailwind's theme so utilities like
- * `bg-primary`, `text-ink`, `rounded-lg`, and `shadow-md` resolve to the same
- * values the scoped component styles use via `var(--token)`.
- */
-@theme inline {
-	--font-sans: 'Inter Variable', 'Inter Fallback', system-ui, Arial, sans-serif;
-
-	--color-primary: var(--primary);
-	--color-primary-light: var(--primary-light);
-	--color-primary-dark: var(--primary-dark);
-	--color-primary-contrast: var(--primary-contrast);
-	--color-primary-strong: var(--primary-strong);
-	--color-primary-soft: var(--primary-soft);
-	--color-primary-soft-hover: var(--primary-soft-hover);
-	--color-info: var(--info);
-	--color-secondary: var(--secondary);
-
-	--color-bg: var(--bg);
-	--color-bg-secondary: var(--bg-secondary);
-	--color-surface: var(--surface);
-	--color-surface-elevated: var(--surface-elevated);
-
-	--color-ink: var(--ink);
-	--color-ink-secondary: var(--ink-secondary);
-	--color-ink-muted: var(--ink-muted);
-	--color-ink-warm: var(--ink-warm);
-
-	--color-error: var(--error);
-	--color-error-light: var(--error-light);
-	--color-error-soft: var(--error-soft);
-	--color-success: var(--success);
-	--color-success-dark: var(--success-dark);
-	--color-success-bg: var(--success-bg);
-	--color-warning: var(--warning);
-	--color-warning-bg: var(--warning-bg);
-	--color-warning-text: var(--warning-text);
-	--color-warning-soft: var(--warning-soft);
-	--color-warning-strong: var(--warning-strong);
-	--color-neutral-700: var(--neutral-700);
-	--color-neutral-800: var(--neutral-800);
-
-	--color-border: var(--border);
-	--color-border-light: var(--border-light);
-}
-
-/* Design radius + shadow scales (drive the rounded and shadow utilities). */
-@theme {
-	--radius-xs: 2px;
-	--radius-sm: 4px;
-	--radius-md: 8px;
-	--radius-lg: 12px;
-	--radius-xl: 20px;
-
-	--shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.08);
-	--shadow-md: 0 4px 10px rgba(0, 0, 0, 0.12);
-	--shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.18);
-	--shadow-focus: 0 0 0 3px rgba(25, 118, 210, 0.55);
+	--z-popover: 1010;
 }
 
 @layer base {
 	body {
-		font-family: var(--font-sans);
-		background: var(--bg);
-		color: var(--ink);
-		min-height: 100vh;
+		@apply bg-canvas font-sans text-ink antialiased;
 		min-height: 100dvh;
 		line-height: 1.5;
-		-webkit-font-smoothing: antialiased;
-		-moz-osx-font-smoothing: grayscale;
 	}
 
 	a {
-		color: var(--primary);
-		text-decoration: none;
+		@apply text-primary no-underline;
 	}
 
 	a:hover {
-		text-decoration: underline;
+		@apply underline;
 	}
 
-	/* Scrollbar styling */
-	::-webkit-scrollbar {
-		width: 8px;
-		height: 8px;
-	}
-
-	::-webkit-scrollbar-track {
-		background: var(--bg);
-		border-radius: var(--radius-sm);
-	}
-
-	::-webkit-scrollbar-thumb {
-		background: var(--border);
-		border-radius: var(--radius-sm);
-	}
-
-	::-webkit-scrollbar-thumb:hover {
-		background: var(--ink-muted);
+	* {
+		scrollbar-color: var(--color-control) transparent;
 	}
 }
 
 /*
- * Shared button system. Defined with Tailwind utilities via @apply so the
- * markup (and bits-ui `class=` props) can stay as `btn btn-primary` etc., while
- * gradients/transforms that don't map cleanly to utilities use design tokens.
+ * Controls shared across the app. They are classes rather than Svelte
+ * components so that bits-ui triggers and items can take them through `class`.
  */
 @layer components {
+	/* Button: .btn + a variant, plus .btn-lg on mobile (48px). Icons are 17px. */
 	.btn {
-		@apply inline-flex items-center justify-center gap-2 rounded-md border-0 px-5 py-2.5 text-sm font-semibold;
-		cursor: pointer;
-		letter-spacing: 0.2px;
-		transition: var(--transition);
+		@apply inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-md border border-transparent px-4 text-base tracking-snug whitespace-nowrap transition-colors;
+		font-weight: 580;
 	}
 
-	.btn:focus-visible {
-		@apply shadow-focus outline-none;
-	}
-
-	.btn:disabled {
-		@apply cursor-not-allowed opacity-60;
+	.btn-lg {
+		@apply h-12;
 	}
 
 	.btn-primary {
-		@apply text-primary-contrast shadow-md;
-		background: var(--gradient-primary);
+		@apply bg-primary text-on-primary hover:bg-primary-hover;
 	}
 
-	.btn-primary:hover:not(:disabled) {
-		@apply shadow-lg;
-		background: var(--gradient-primary-hover);
-		transform: translateY(-2px) scale(1.02);
+	.btn-secondary {
+		@apply border-border bg-surface text-ink hover:bg-canvas;
 	}
 
-	.btn-primary:active:not(:disabled) {
-		@apply shadow-sm;
-		transform: scale(0.98);
+	.btn-danger {
+		@apply bg-danger text-on-primary hover:bg-danger-hover;
 	}
 
-	.btn-outlined {
-		/* text-primary-dark (not text-primary) so the label clears WCAG AA (4.5:1)
-		 * against the translucent white fill over the bluish page background. */
-		@apply border-2 border-primary bg-white/60 text-primary-dark;
-		backdrop-filter: blur(4px);
+	.btn-quiet {
+		@apply px-1 text-primary hover:bg-primary-soft;
 	}
 
-	.btn-outlined:hover:not(:disabled) {
-		background: rgba(25, 118, 210, 0.08);
+	.btn-quiet-danger {
+		@apply px-1 text-danger hover:bg-danger-soft;
 	}
 
-	.btn-ghost {
-		@apply bg-transparent px-4 py-2 text-ink-secondary;
+	/* Icon button: .icon-btn + a variant, plus .icon-btn-sm (24px) or
+	 * .icon-btn-touch (44px). Icons are 16px, 20px on touch. */
+	.icon-btn {
+		@apply inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors;
 	}
 
-	.btn-ghost:hover:not(:disabled) {
-		@apply text-ink;
-		background: rgba(0, 0, 0, 0.04);
+	.icon-btn-sm {
+		@apply size-6;
 	}
 
-	.btn-soft {
-		/* primary-dark (not primary) for AA contrast on the soft-blue fill. */
-		@apply bg-primary-soft text-primary-dark;
+	.icon-btn-touch {
+		@apply size-touch;
 	}
 
-	.btn-soft:hover:not(:disabled) {
-		@apply bg-primary-soft-hover;
+	.icon-btn-outline {
+		@apply border border-border bg-surface text-ink hover:bg-canvas;
 	}
 
-	.btn-icon {
-		@apply min-h-9 min-w-9 gap-1 bg-primary-soft p-2 text-primary;
-		transition: var(--transition-fast);
+	.icon-btn-plain {
+		@apply text-ink-muted hover:bg-canvas;
 	}
 
-	.btn-icon:hover:not(:disabled) {
-		@apply bg-primary-soft-hover;
-		transform: scale(1.05);
+	.icon-btn-soft {
+		@apply bg-primary-soft text-primary hover:bg-primary-border;
 	}
 
-	.tooltip-content {
-		@apply rounded-md bg-neutral-800 px-2.5 py-1.5 text-xs font-semibold text-white shadow-md;
-		max-width: min(240px, calc(100vw - 24px));
-		line-height: 1.35;
-		text-align: center;
-		z-index: calc(var(--z-dialog) + 10);
+	.icon-btn-primary {
+		@apply bg-primary text-on-primary hover:bg-primary-hover;
 	}
 
-	.tooltip-arrow {
-		fill: var(--neutral-800);
+	.btn:focus-visible,
+	.icon-btn:focus-visible {
+		@apply shadow-focus outline-none;
+	}
+
+	.btn:disabled,
+	.icon-btn:disabled {
+		@apply pointer-events-none opacity-45;
+	}
+
+	/* Menus and selects: .menu on the content, .menu-item on each item. bits-ui
+	 * marks the hovered or keyboard item with data-highlighted, and data-selected in
+	 * a Command list. Set data-checked where bits-ui has no checked state. */
+	.menu {
+		@apply rounded-xl border border-border bg-surface p-2 shadow-popover outline-none;
+		z-index: var(--z-popover);
+	}
+
+	.menu-heading {
+		@apply flex h-8.5 items-center px-3 text-xs font-semibold text-ink-muted;
+		letter-spacing: 0.04em;
+	}
+
+	.menu-item {
+		@apply flex min-h-10.5 w-full cursor-pointer items-center gap-2.5 rounded-md px-3 py-2 text-left text-base tracking-snug text-ink outline-none select-none;
+		font-weight: 530;
+	}
+
+	.menu-item-touch {
+		@apply min-h-12;
+	}
+
+	.menu-item:is([data-highlighted], :where([data-command-item])[data-selected]) {
+		@apply bg-canvas;
+	}
+
+	.menu-item:is([data-checked], [data-state='checked']) {
+		@apply bg-primary-soft text-primary;
+		font-weight: 600;
+	}
+
+	.menu-item-danger {
+		@apply text-danger;
+	}
+
+	.menu-item[data-disabled] {
+		@apply pointer-events-none opacity-45;
 	}
 }
 
 /*
- * svelte-sonner toasts — align the library's look with our design tokens.
- * Sonner renders `data-sonner-theme` (not `data-theme`) and defines the
- * rich-color variables on that selector itself, so the override must match the
- * same attribute and out-specify it: the leading `html` lifts specificity above
- * Sonner's own `[data-sonner-toaster][data-sonner-theme='light']` rule so the
- * remap wins regardless of stylesheet order. `--color-success-bg` is used
- * rather than `--success-bg` to avoid a same-name custom-property cycle.
+ * svelte-sonner toasts, drawn as the design's one-row notice: tinted icon,
+ * title over a muted description, then the action and the close button. Sonner's
+ * own rules are unlayered and injected later, so each selector starts with
+ * `html` to win regardless of order.
  */
-[data-sonner-toaster] {
-	--border-radius: var(--radius-md);
+html [data-sonner-toaster] {
+	--width: 420px !important; /* Sonner sets its own inline */
+	--border-radius: var(--radius-xl);
+	--normal-bg: var(--color-surface);
+	--normal-border: var(--color-border);
+	--normal-text: var(--color-ink);
 	font-family: inherit;
 }
 
-html [data-sonner-toaster][data-sonner-theme='light'] {
-	--success-bg: var(--color-success-bg);
-	--success-border: var(--success);
-	--success-text: var(--success-dark);
-	--error-bg: var(--error-light);
-	--error-border: var(--error-soft);
-	--error-text: var(--error);
+html [data-sonner-toast][data-styled='true'] {
+	--toast-tint: var(--color-primary-soft);
+	--toast-ink: var(--color-primary);
+	pointer-events: auto; /* An open dialog turns them off for the page */
+	gap: 12px;
+	padding: 12px;
+	box-shadow: var(--shadow-popover);
+}
+
+html [data-sonner-toast][data-type='success'] {
+	--toast-tint: var(--color-success-soft);
+	--toast-ink: var(--color-success);
+}
+
+html [data-sonner-toast][data-type='warning'] {
+	--toast-tint: var(--color-warning-soft);
+	--toast-ink: var(--color-warning);
+}
+
+html [data-sonner-toast][data-type='error'] {
+	--toast-tint: var(--color-danger-soft);
+	--toast-ink: var(--color-danger);
+}
+
+html [data-sonner-toast][data-type='loading'] {
+	--toast-tint: transparent;
+}
+
+html [data-sonner-toast][data-styled='true'] [data-icon] {
+	width: 40px;
+	height: 40px;
+	margin: 0;
+	justify-content: center;
+	border-radius: var(--radius-lg);
+	background: var(--toast-tint);
+	color: var(--toast-ink);
+}
+
+html [data-sonner-toast][data-styled='true'] [data-icon] svg {
+	margin: 0;
+}
+
+html [data-sonner-toast][data-styled='true'] [data-title] {
+	font-size: var(--text-md);
+	font-weight: var(--font-weight-semibold);
+	line-height: 1.25rem;
+	letter-spacing: var(--tracking-snug);
+}
+
+html [data-sonner-toast][data-styled='true'] [data-description] {
+	font-size: var(--text-sm);
+	font-weight: var(--font-weight-regular);
+	line-height: var(--text-sm--line-height);
+	letter-spacing: var(--tracking-snug);
+	color: var(--color-ink-muted);
+}
+
+html [data-sonner-toast][data-styled='true'] [data-button] {
+	height: 40px;
+	margin: 0;
+	padding-inline: 16px;
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-md);
+	background: var(--color-surface);
+	color: var(--color-ink);
+	font-size: var(--text-base);
+	font-weight: 580;
+}
+
+html [data-sonner-toast][data-styled='true'] [data-button]:hover {
+	background: var(--color-canvas);
+}
+
+/* Sonner renders the close button first; the design puts it last in the row. */
+html [data-sonner-toast][data-styled='true'] [data-close-button] {
+	position: static;
+	order: 1;
+	flex-shrink: 0;
+	width: 32px;
+	height: 32px;
+	border: 0;
+	border-radius: var(--radius-md);
+	background: transparent;
+	color: var(--color-ink-muted);
+	transform: none;
+}
+
+html [data-sonner-toast][data-styled='true']:hover [data-close-button]:hover {
+	background: var(--color-canvas);
+}
+
+html [data-sonner-toast][data-styled='true'] :is([data-button], [data-close-button]):focus-visible {
+	box-shadow: var(--shadow-focus);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	::before,
+	::after {
+		animation-duration: 0.01ms !important;
+		transition-duration: 0.01ms !important;
+	}
 }

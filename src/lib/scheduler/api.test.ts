@@ -45,24 +45,6 @@ describe('scheduler api (mocked fetch)', () => {
 		await expect(listTerms()).resolves.toEqual(['2025-2026 Fall']);
 	});
 
-	it('getCourses groups course codes by their prefix', async () => {
-		const { getCourses } = await importApi();
-		const courses = await getCourses('2025-2026 Fall');
-		expect(courses).toEqual({
-			MATH: ['MATH 101'],
-			PHYS: ['PHYS 101']
-		});
-	});
-
-	it('getSections maps each course to its section ids', async () => {
-		const { getSections } = await importApi();
-		const sections = await getSections('2025-2026 Fall');
-		expect(sections).toEqual({
-			'MATH 101': ['01'],
-			'PHYS 101': ['01']
-		});
-	});
-
 	it('loadTermData caches the second call (fetch not called again)', async () => {
 		const fetchSpy = makeFetch();
 		vi.stubGlobal('fetch', fetchSpy);
@@ -150,16 +132,20 @@ describe('scheduler api (mocked fetch)', () => {
 		expect(result.programs).toEqual([]);
 	});
 
-	it('loadCatalog caches the second call (fetch not called again)', async () => {
-		const fetchSpy = makeFetch();
+	it('loadCatalog tries again after a failed load, then caches the catalog', async () => {
+		const catalog = { academic_year: '2025-2026', courses: {}, programs: [] };
+		const fetchSpy = vi
+			.fn<typeof fetch>()
+			.mockRejectedValueOnce(new TypeError('Failed to fetch'))
+			.mockImplementation(() => Promise.resolve(new Response(JSON.stringify(catalog))));
 		vi.stubGlobal('fetch', fetchSpy);
 		const { loadCatalog } = await importApi();
 
 		await loadCatalog('2025-2026 Fall');
-		const callsAfterFirst = fetchSpy.mock.calls.length;
+		await loadCatalog('2025-2026 Fall');
 		await loadCatalog('2025-2026 Fall');
 
-		expect(fetchSpy.mock.calls.length).toBe(callsAfterFirst);
+		expect(fetchSpy).toHaveBeenCalledTimes(2);
 	});
 
 	it('normalizes Turkish day names in mocked term data', async () => {

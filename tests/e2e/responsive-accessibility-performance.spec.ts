@@ -1,35 +1,30 @@
 import { expect, test } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
-import { mockCourseApi, seedBrowserState } from './helpers';
+import { axe, addCourse, classBlock, mockCourseApi, seedBrowserState } from './helpers';
 
 test.beforeEach(async ({ page }) => {
 	await seedBrowserState(page);
 	await mockCourseApi(page);
 });
 
-test('mobile viewport exposes course and schedule tabs', async ({ page }) => {
-	await page.setViewportSize({ width: 390, height: 844 });
+test('desktop planner has no detectable axe violations', async ({ page }) => {
+	await page.setViewportSize({ width: 1280, height: 844 });
 	await page.goto('/');
+	await addCourse(page, 'math', /MATH 101/);
+	await addCourse(page, 'phys', /PHYS 101/);
+	await expect(classBlock(page, 'PHYS 101')).toBeVisible();
 
-	await expect(page.getByRole('tab', { name: 'Courses' })).toHaveAttribute('aria-selected', 'true');
-	await page.getByRole('tab', { name: 'Schedule' }).click();
-	await expect(page.getByRole('tab', { name: 'Schedule' })).toHaveAttribute(
-		'aria-selected',
-		'true'
-	);
-	await expect(page.getByRole('group', { name: 'Schedule' })).toBeVisible();
-});
+	const check = async () => {
+		const { violations } = await axe(page).analyze();
+		expect(violations).toEqual([]);
+	};
+	await check();
 
-test('main app content has no detectable axe violations', async ({ page }) => {
-	await page.goto('/');
-	await expect(page.getByRole('heading', { name: 'YU Scheduler' })).toBeVisible();
-
-	const accessibilityScanResults = await new AxeBuilder({ page })
-		.include('main')
-		.disableRules(['color-contrast'])
-		.analyze();
-
-	expect(accessibilityScanResults.violations).toEqual([]);
+	// Names and the text they go with are translated apart from each other.
+	await page.addInitScript(() => localStorage.setItem('yuScheduler:locale', 'tr'));
+	await page.reload();
+	await expect(page.getByRole('heading', { name: 'Derslerim' })).toBeVisible();
+	await expect(classBlock(page, 'PHYS 101', 'Ş01')).toBeVisible();
+	await check();
 });
 
 test('home route meets a local preview performance smoke budget', async ({ page }) => {
@@ -59,4 +54,16 @@ test('home route meets a local preview performance smoke budget', async ({ page 
 	expect(metrics.domContentLoadedMs).toBeLessThan(5_000);
 	expect(metrics.resourceCount).toBeLessThan(100);
 	expect(metrics.scriptBytes).toBeLessThan(2_500_000);
+});
+
+test('Turkish needs only the small font files', async ({ page }) => {
+	await page.addInitScript(() => localStorage.setItem('yuScheduler:locale', 'tr'));
+	const fonts = new Set<string>();
+	page.on('request', (request) => {
+		if (request.resourceType() === 'font') fonts.add(new URL(request.url()).pathname);
+	});
+	await page.goto('/');
+	await expect(page.getByRole('heading', { name: 'Derslerim' })).toBeVisible();
+	await page.waitForLoadState('networkidle');
+	expect([...fonts].sort()).toEqual(['/fonts/inter-latin.woff2', '/fonts/inter-turkish.woff2']);
 });

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { generateScheduleFromData } from './engine';
 import { mockCourseData, createSession } from './test-utils';
-import type { GenerateScheduleRequest } from '#lib/types/index.js';
+import type { BlockedHour, CourseEntry, GenerateScheduleRequest } from '#lib/types/index.js';
 import { WarningCodes } from './errorCodes';
 
 describe('Scheduler Engine', () => {
@@ -583,6 +583,53 @@ describe('Scheduler Engine', () => {
 			// Only PHYS101's option failed — MATH101 was schedulable, so the global
 			// "none of your courses could be scheduled" headline must not leak through.
 			expect(codes).not.toContain(WarningCodes.ALL_COURSES_EXCLUDED);
+		});
+	});
+
+	describe('courses without a set time', () => {
+		const untimed = (section: string) => ({
+			Day: null,
+			'Start Time': null,
+			'End Time': null,
+			Section: section
+		});
+		const data = {
+			...mockCourseData,
+			THESIS: ['1', '2', '3'].map(untimed),
+			INTERN: [untimed('1')]
+		};
+		const run = (courses: CourseEntry[], blocked_hours: BlockedHour[] = []) =>
+			generateScheduleFromData({ courses, blocked_hours }, data).schedules.map(({ sections }) =>
+				sections.map(({ course, section }) => `${course}/${section}`)
+			);
+
+		it('are part of the schedule, whatever is blocked', () => {
+			const blocked = [{ day: 'Friday', slot: '08:40-09:30' }];
+			expect(run([{ course: 'HIST101' }, { course: 'INTERN' }], blocked)).toEqual([
+				['HIST101/01', 'INTERN/1']
+			]);
+		});
+
+		it('count as one option when any section will do', () => {
+			expect(run([{ course: 'HIST101' }, { course: 'THESIS' }])).toEqual([
+				['HIST101/01', 'THESIS/']
+			]);
+		});
+
+		it('keep a section that was chosen', () => {
+			expect(run([{ course: 'THESIS', section: '2' }])).toEqual([['THESIS/2']]);
+		});
+
+		it('can be an alternative to a course with a time', () => {
+			const result = generateScheduleFromData(
+				{
+					courses: [],
+					course_option_groups: [{ options: [{ course: 'HIST101' }, { course: 'THESIS' }] }],
+					blocked_hours: []
+				},
+				data
+			);
+			expect(result.schedules).toHaveLength(2);
 		});
 	});
 });

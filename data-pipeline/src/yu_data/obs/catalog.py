@@ -3,7 +3,7 @@
 v1 scope: curriculum tables only. Per-course detail pages
 (progCourseDetails.aspx) are intentionally not fetched, so instructors,
 coordinator and prerequisites are left empty and courses are keyed by course
-code (the OBS ``curCourse`` id is only available from the detail pages).
+code. New OBS grids include the detail id on the info control.
 """
 
 from __future__ import annotations
@@ -39,6 +39,13 @@ def _prog_courses_url(lang: str, cur_sunit: int) -> str:
     return f"{BASE_URL}progCourses.aspx?lang={lang}&curSunit={cur_sunit}"
 
 
+def detail_urls(course_id: str) -> dict[str, str]:
+    return {
+        lang: f"{BASE_URL}progCourseDetails.aspx?curCourse={course_id}&lang={lang}"
+        for lang in ("tr", "en")
+    }
+
+
 def _bilingual(tr: str | None, en: str | None) -> dict[str, str | None]:
     return {"tr": tr, "en": en}
 
@@ -46,7 +53,7 @@ def _bilingual(tr: str | None, en: str | None) -> dict[str, str | None]:
 def discover_programs(
     client: ObsClient, *, limit_per_degree: int | None, log: Logger
 ) -> tuple[list[ProgramRef], list[dict]]:
-    """Return (programs, skipped) across associate/bachelor/master, TR+EN."""
+    """Return (programs, skipped) across all degree levels, TR+EN."""
     programs: list[ProgramRef] = []
     skipped: list[dict] = []
     for obs_type, degree in DEGREE_BY_TYPE.items():
@@ -166,7 +173,7 @@ def _build_program(
                 "instructors": [],
                 "coordinator": None,
                 "prerequisites": [],
-                "source_urls": src_urls,
+                "source_urls": detail_urls(row.course_id) if row.course_id else src_urls,
             }
             return
         for side in ("tr", "en"):

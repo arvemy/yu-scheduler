@@ -61,6 +61,8 @@ export interface SavedSchedule {
 	selectedCourses: string[];
 	/** Optional "OR" groups saved with the schedule (ordered preferences). */
 	courseOptionGroups?: string[][];
+	/** The sections asked for, by course. Missing from schedules saved before it was kept. */
+	sectionChoices?: Record<string, string | null>;
 	scheduleData: ScheduleData;
 	blockedHours: BlockedHour[];
 	activeScheduleIndex: number;
@@ -86,6 +88,8 @@ export interface CourseMeta {
 	akts: number | null;
 	/** Locale-aware OBS Bologna page for the course. */
 	obs?: LocalizedText;
+	/** Official PDF or a localized program page with a curriculum year to select. */
+	curriculum?: string | { tr: string; en: string; year: string };
 }
 
 /** A degree program and the set of course codes that belong to it. */
