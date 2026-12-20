@@ -46,3 +46,9 @@ export const creditsLabel = ({ totals, partial }: AktsTotals): string => {
 	const shown = totals.length > 3 ? [`${totals[0]}–${totals.at(-1)}`] : totals;
 	return t('planner.akts', { count: shown.join(` ${t('planner.or')} `) });
 };
+
+/** "3 Oct 2025" */
+export const dateLabel = (time: number): string =>
+	new Date(time).toLocaleDateString(i18n.locale === 'tr' ? 'tr-TR' : 'en-GB', {
+		dateStyle: 'medium'
+	});

@@ -9,7 +9,7 @@ import {
 import { STORAGE_KEYS } from './keys';
 
 const STORAGE_KEY = STORAGE_KEYS.SAVED_SCHEDULES;
-const MAX_SAVED_SCHEDULES = 10;
+export const MAX_SAVED_SCHEDULES = 10;
 
 const generateId = (): string => `${Date.now()}-${Math.random().toString(36).slice(2, 11)}`;
 
@@ -126,4 +126,28 @@ export const clearAllSavedSchedules = (): void => {
 	} catch {
 		throw new Error('Failed to clear saved schedules.');
 	}
+};
+
+const storeSaved = (schedules: SavedSchedule[]): void => {
+	if (!storeJson(STORAGE_KEY, schedules)) throw new Error('Failed to store saved schedules.');
+};
+
+/** Save a schedule, in place of `replaceId` when the list is full. */
+export const addSavedSchedule = (
+	schedule: Omit<SavedSchedule, 'id' | 'savedAt'>,
+	replaceId?: string
+): SavedSchedule => {
+	const added = { ...schedule, id: generateId(), savedAt: Date.now() };
+	storeSaved([added, ...getSavedSchedules().filter(({ id }) => id !== replaceId)]);
+	return added;
+};
+
+export const removeSavedSchedules = (ids: readonly string[]): void =>
+	storeSaved(getSavedSchedules().filter(({ id }) => !ids.includes(id)));
+
+/** Bring removed schedules back, even if the list has been filled since. */
+export const restoreSavedSchedules = (schedules: readonly SavedSchedule[]): void => {
+	const current = getSavedSchedules();
+	const missing = schedules.filter(({ id }) => !current.some((saved) => saved.id === id));
+	storeSaved([...current, ...missing]);
 };

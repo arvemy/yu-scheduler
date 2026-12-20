@@ -2,10 +2,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ScheduleData } from '#lib/types/index.js';
 import { STORAGE_KEYS } from './keys';
 import {
+	addSavedSchedule,
 	checkStorageAvailability,
 	deleteSavedSchedule,
 	getSavedSchedules,
+	removeSavedSchedules,
 	renameSavedSchedule,
+	restoreSavedSchedules,
 	saveSchedule
 } from './savedSchedules';
 
@@ -104,6 +107,32 @@ describe('saved schedule storage', () => {
 
 		deleteSavedSchedule(saved.id);
 		expect(getSavedSchedules()).toEqual([]);
+	});
+
+	it('replaces a chosen schedule and can bring it back', () => {
+		const entry = {
+			name: 'Old',
+			term: '2025-2026 Fall',
+			selectedCourses: ['MATH 101'],
+			scheduleData,
+			blockedHours: [],
+			activeScheduleIndex: 0
+		};
+		const old = addSavedSchedule(entry);
+		const added = addSavedSchedule({ ...entry, name: 'New' }, old.id);
+		expect(getSavedSchedules().map(({ name }) => name)).toEqual(['New']);
+
+		removeSavedSchedules([added.id]);
+		restoreSavedSchedules([old]);
+		restoreSavedSchedules([old]);
+		expect(getSavedSchedules()).toEqual([old]);
+	});
+
+	it('throws instead of losing a schedule the browser has no room for', () => {
+		vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+			throw new DOMException('full', 'QuotaExceededError');
+		});
+		expect(() => restoreSavedSchedules([])).toThrow();
 	});
 
 	it('filters invalid stored schedule entries instead of crashing', () => {

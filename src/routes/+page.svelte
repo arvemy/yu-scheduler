@@ -8,14 +8,9 @@
 	// storage keys, so it survives a resize from one to the other.
 	const desktop = new MediaQuery(`min-width: ${BREAKPOINTS.lg}px`);
 
-	let showWelcome = $state(shouldShowWelcomeModal());
-	let dontShowAgain = $state(false);
-
-	const openWelcome = () => (showWelcome = true);
-	const closeWelcome = () => {
-		showWelcome = false;
-		if (dontShowAgain) dismissWelcomeModal();
-	};
+	let welcomeOpen = $state(shouldShowWelcomeModal());
+	let aboutOpen = $state(false);
+	const openAbout = () => (aboutOpen = true);
 
 	$effect(() => {
 		document.documentElement.lang = t('locale.code');
@@ -28,21 +23,24 @@
 
 {#if desktop.current}
 	{#await import('#lib/components/planner/Planner.svelte') then { default: Planner }}
-		<Planner onOpenAbout={openWelcome} />
+		<Planner onOpenAbout={openAbout} />
 	{/await}
 {:else}
 	{#await import('#lib/components/LegacyPlanner.svelte') then { default: LegacyPlanner }}
-		<LegacyPlanner onOpenWelcome={openWelcome} />
+		<LegacyPlanner onOpenWelcome={openAbout} />
 	{/await}
 {/if}
 
-{#if showWelcome}
-	{#await import('#lib/components/WelcomeModal.svelte') then { default: WelcomeModal }}
-		<WelcomeModal
-			open={showWelcome}
-			{dontShowAgain}
-			onDontShowAgainChange={(value) => (dontShowAgain = value)}
-			onClose={closeWelcome}
+{#if welcomeOpen}
+	{#await import('#lib/components/WelcomeDialog.svelte') then { default: WelcomeDialog }}
+		<WelcomeDialog
+			bind:open={welcomeOpen}
+			onClose={(dontShowAgain) => dontShowAgain && dismissWelcomeModal()}
 		/>
+	{/await}
+{/if}
+{#if aboutOpen}
+	{#await import('#lib/components/AboutDialog.svelte') then { default: AboutDialog }}
+		<AboutDialog bind:open={aboutOpen} />
 	{/await}
 {/if}

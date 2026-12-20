@@ -114,4 +114,28 @@ describe('Planner', () => {
 		expect(planner.blocked).toEqual(blocked);
 		expect(planner.colors).toEqual(colors);
 	});
+
+	it('opens a saved schedule and undoes it', async () => {
+		const planner = await start({ selectedCourses: ['A 1', 'B 1'] });
+		const saved = {
+			id: 's',
+			name: 'Plan',
+			term: planner.term!,
+			selectedCourses: ['B 1'],
+			scheduleData: planner.result!,
+			blockedHours: [{ day: 'Friday', slot: '08:40-09:30' }],
+			activeScheduleIndex: 0,
+			savedAt: 1
+		};
+		const undo = planner.openSaved(saved);
+		await settle(planner);
+		expect(planner.courses).toEqual(['B 1']);
+		expect(planner.blocked).toHaveLength(1);
+
+		undo();
+		expect(planner.schedules).toHaveLength(3);
+		await settle(planner);
+		expect(planner.courses).toEqual(['A 1', 'B 1']);
+		expect(planner.blocked).toEqual([]);
+	});
 });

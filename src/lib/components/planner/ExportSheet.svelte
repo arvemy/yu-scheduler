@@ -2,10 +2,11 @@
 	import { Clock } from '@lucide/svelte';
 	import { i18n, t } from '#lib/i18n/index.js';
 	import { courseColorStyle, creditsLabel } from '#lib/planner/labels.js';
-	import type { Planner } from '#lib/planner/planner.svelte.js';
-	import { gridSize, placeBlock, weekClasses } from '#lib/planner/week.js';
+	import { gridSize, placeBlock, untimedSections, weekClasses } from '#lib/planner/week.js';
 	import { DAYS_OF_WEEK, TIME_SLOTS } from '#lib/scheduler/constants.js';
+	import type { CourseMeta, Schedule } from '#lib/types/index.js';
 	import { computeAktsTotals } from '#lib/utils/akts.js';
+	import type { CourseColor } from '#lib/utils/colors.js';
 	import { translateTerm } from '#lib/utils/term.js';
 	import ClassText from './ClassText.svelte';
 	import Logo from './Logo.svelte';
@@ -13,18 +14,31 @@
 
 	// The downloaded image: the finished timetable only. Blocked hours are a
 	// planning aid and stay out of it.
-	let { planner, title }: { planner: Planner; title: string } = $props();
+	let {
+		title,
+		term,
+		schedule,
+		meta,
+		colors
+	}: {
+		title: string;
+		term: string;
+		schedule: Schedule;
+		meta: Record<string, CourseMeta>;
+		colors: Record<string, CourseColor>;
+	} = $props();
 
-	const courses = $derived((planner.schedule?.sections ?? []).map(({ course }) => course));
-	const classes = $derived(weekClasses(planner.schedule, planner.meta, i18n.locale));
+	const courses = $derived(schedule.sections.map(({ course }) => course));
+	const classes = $derived(weekClasses(schedule, meta, i18n.locale));
 	const size = $derived(gridSize(classes.map(({ meeting }) => meeting)));
 	const dense = $derived(size.days > 5 || size.rows > 10);
-	const term = $derived(planner.term ? translateTerm(planner.term, t) : '');
+	const untimed = $derived(untimedSections(schedule));
+	const termName = $derived(translateTerm(term, t));
 	const details = $derived(
 		[
-			term,
+			termName,
 			t('planner.courseCount', { count: courses.length }),
-			creditsLabel(computeAktsTotals(courses, {}, planner.meta))
+			creditsLabel(computeAktsTotals(courses, {}, meta))
 		].join(' · ')
 	);
 	const date = new Date().toLocaleString(i18n.locale === 'tr' ? 'tr-TR' : 'en-GB', {
@@ -78,7 +92,7 @@
 			{#each classes as item (item.key)}
 				<div
 					class="absolute"
-					style={`${placeBlock(size, item)} ${courseColorStyle(planner.colors[item.course])}`}
+					style={`${placeBlock(size, item)} ${courseColorStyle(colors[item.course])}`}
 				>
 					<ClassText
 						course={item.course}
@@ -93,10 +107,10 @@
 		</div>
 	</div>
 
-	{#if planner.untimed.length > 0}<NoSetTime {planner} full />{/if}
+	{#if untimed.length > 0}<NoSetTime {untimed} {meta} {colors} full />{/if}
 
 	<div class="flex shrink-0 justify-between whitespace-nowrap">
-		<span>{[t('planner.university'), term].join(' · ')}</span>
+		<span>{[t('planner.university'), termName].join(' · ')}</span>
 		<span>{date}</span>
 	</div>
 </div>

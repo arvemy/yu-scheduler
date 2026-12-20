@@ -3,12 +3,12 @@ import { listTerms, loadCatalog, loadTermData } from '#lib/scheduler/api.js';
 import {
 	buildGenerateRequest,
 	loadTermSelection,
-	normalizeCode,
 	orConnectionsFromGroups,
 	sectionChoicesFromSchedule,
 	type SectionChoices
 } from '#lib/scheduler/selection.js';
 import { generateSchedule, type CancelablePromise } from '#lib/scheduler/workerClient.js';
+import { loadCourseColors } from '#lib/storage/courseColors.js';
 import { getTermKey } from '#lib/storage/keys.js';
 import { storeLastGenerated } from '#lib/storage/lastGenerated.js';
 import type {
@@ -20,12 +20,13 @@ import type {
 	ScheduleData
 } from '#lib/types/index.js';
 import { computeAktsTotals } from '#lib/utils/akts.js';
-import { COURSE_COLORS, type CourseColor } from '#lib/utils/colors.js';
+import type { CourseColor } from '#lib/utils/colors.js';
 import { devWarn } from '#lib/utils/logger.js';
-import { parseStoredJson, storeJson } from '#lib/utils/storage.js';
+import { storeJson } from '#lib/utils/storage.js';
 import { getLatestTerm } from '#lib/utils/term.js';
 import { diagnose, findMissing, issueCourses, type Issue } from './diagnose.js';
 import { buildSections, slotKey, type Section } from './meetings.js';
+import { courseMetaOf, savedPlan, scheduleKey } from './saved.js';
 import { untimedSections } from './week.js';
 import { assignUnitColors, fromUnits, joinUnits, regroup, toUnits, type Unit } from './units.js';
 
@@ -42,21 +43,22 @@ const EMPTY: Selection = { units: [], choices: {}, blocked: [] };
 /** Lets quick changes, such as blocking several hours, settle into one request. */
 const GENERATE_DELAY_MS = 150;
 
-export const scheduleKey = (schedule: Schedule | null | undefined): string =>
-	(schedule?.sections ?? [])
-		.map(({ course, section }) => `${course}|${section}`)
-		.sort()
-		.join('::');
+/** What is stored for the selection of a term */
+const SELECTION_KEYS = [
+	'selectedCourses',
+	'orConnections',
+	'sectionChoices',
+	'blockedHours',
+	'courseColors',
+	'activeTab'
+] as const;
 
-const loadColors = (term: string): Colors => {
-	const stored = parseStoredJson<Colors>(getTermKey(term, 'courseColors'), (value) =>
-		typeof value === 'object' && value !== null
-			? { success: true, data: value as Colors }
-			: { success: false, error: 'Course colors must be an object' }
-	);
-	return Object.fromEntries(
-		Object.entries(stored.data ?? {}).filter(([, color]) => COURSE_COLORS.includes(color))
-	);
+const readText = (key: string): string | null => {
+	try {
+		return localStorage.getItem(key);
+	} catch {
+		return null;
+	}
 };
 
 const storeText = (key: string, value: string | null): void => {
@@ -151,9 +153,7 @@ export class Planner {
 			const [{ data }, catalog] = await Promise.all([loadTermData(term), loadCatalog(term)]);
 			if (load !== this.#load) return;
 			this.sections = buildSections(data);
-			this.meta = Object.fromEntries(
-				Object.entries(catalog.courses).map(([code, meta]) => [normalizeCode(code), meta])
-			);
+			this.meta = courseMetaOf(catalog);
 			this.programs = catalog.programs;
 		} catch (err) {
 			if (load !== this.#load) return;
@@ -163,8 +163,9 @@ export class Planner {
 		}
 
 		this.status = 'ready';
+		this.colors = this.term ? loadCourseColors(this.term) : {};
 		this.#restoreProgram();
-		if (saved) this.applySaved(saved);
+		if (saved) this.#applySaved(saved);
 		else this.#restoreSelection();
 	}
 
@@ -211,23 +212,52 @@ export class Planner {
 
 	/** Remove all courses and blocked hours. Returns a function that undoes it. */
 	clear(): () => void {
-		const [term, selection, colors, index] = [this.term, this.#selection, this.colors, this.index];
+		const undo = this.#remember();
 		this.#change(EMPTY);
+		return undo;
+	}
+
+	/** Replace the selection with a saved schedule. Returns a function that undoes it. */
+	openSaved(saved: SavedSchedule): () => void {
+		if (saved.term === this.term && this.status === 'ready') {
+			const undo = this.#remember();
+			this.#applySaved(saved);
+			return undo;
+		}
+
+		// The other term has a selection of its own, which is replaced as well.
+		const from = this.term;
+		const stored = SELECTION_KEYS.map((suffix) => {
+			const key = getTermKey(saved.term, suffix);
+			return [key, readText(key)] as const;
+		});
+		void this.selectTerm(saved.term, saved);
+		return () => {
+			if (this.term !== saved.term) return;
+			for (const [key, value] of stored) storeText(key, value);
+			void this.selectTerm(from);
+		};
+	}
+
+	#remember(): () => void {
+		const [term, selection, colors, index, result] = [
+			this.term,
+			this.#selection,
+			this.colors,
+			this.index,
+			this.#result
+		];
 		return () => {
 			if (this.term !== term) return;
 			this.colors = colors;
+			this.#result = result;
 			this.#index = index;
 			this.#change(selection);
 		};
 	}
 
-	openSaved(saved: SavedSchedule): void {
-		if (saved.term === this.term && this.status === 'ready') this.applySaved(saved);
-		else void this.selectTerm(saved.term, saved);
-	}
-
-	applySaved(saved: SavedSchedule): void {
-		const schedule = saved.scheduleData.schedules[saved.activeScheduleIndex ?? 0];
+	#applySaved(saved: SavedSchedule): void {
+		const schedule = savedPlan(saved);
 		// Shown right away, and kept selected among the schedules that are generated.
 		this.#result = { ...saved.scheduleData, schedules: schedule ? [schedule] : [] };
 		this.#index = 0;
@@ -288,7 +318,6 @@ export class Planner {
 		if (!this.term) return;
 		const stored = loadTermSelection(this.term);
 		this.#index = stored.activeScheduleIndex ?? 0;
-		this.colors = loadColors(this.term);
 		this.#change({
 			units: toUnits([...new Set(stored.selectedCourses ?? [])], stored.orConnections ?? {}),
 			choices: stored.sectionChoices ?? {},

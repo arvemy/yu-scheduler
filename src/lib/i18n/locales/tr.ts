@@ -192,6 +192,60 @@ export const tr = {
 				'Bu dersler açık bıraktığınız saatlere birlikte sığmıyor. Biraz yer açın veya bir dersi kaldırın.',
 			unblockAll: 'Tüm engelleri kaldır'
 		},
+		saved: {
+			saveTitle: 'Programı kaydet',
+			save: 'Programı kaydet',
+			saveCurrent: 'Bu programı kaydet',
+			name: 'Program adı',
+			nameRequired: 'Program için bir ad yazın.',
+			defaultName: 'Program {{number}}',
+			where: 'Bu program, bu cihazdaki tarayıcınıza kaydedilir.',
+			full: 'Kayıt listeniz dolu',
+			fullDetail: 'Bu tarayıcı {{count}} program saklar. Yerine yenisi gelecek programı seçin.',
+			savedOn: '{{term}} · {{date}} tarihinde kaydedildi',
+			willDelete: '“{{name}}” silinecek.',
+			replace: 'Değiştir ve kaydet',
+			done: 'Program kaydedildi',
+			doneDetail: '“{{name}}” kayıtlı programlarınızda.',
+			doneReplaced: '“{{replaced}}” yerine “{{name}}” kaydedildi.',
+			failed: 'Program kaydedilemedi',
+			failedDetail: 'Tarayıcı depolaması dolu veya kapalı.',
+			downloadInstead: 'PNG indir',
+			changeFailed: 'Kayıtlı programlar güncellenemedi',
+			count_one: '1 program',
+			count_other: '{{count}} program',
+			empty: 'Henüz kayıtlı program yok',
+			emptyTerm: '{{term}} için kayıtlı program yok',
+			emptyDetail: 'Beğendiğiniz haftayı kaydedip diğer seçeneklerle karşılaştırın.',
+			more: '{{name}} seçenekleri',
+			daysOff_one: '1 boş gün',
+			daysOff_other: '{{count}} boş gün',
+			noDaysOff: 'Boş gün yok',
+			starts: 'İlk ders {{time}}',
+			gaps: '{{count}} sa boşluk',
+			noGaps: 'Boşluk yok',
+			current: 'Açık olan program',
+			load: 'Programı aç',
+			loaded: 'Program açıldı',
+			loadedDetail: 'Seçiminizin yerini “{{name}}” aldı.',
+			termGone: 'Bu dönem artık yok',
+			rename: 'Yeniden adlandır',
+			renameTitle: 'Programı yeniden adlandır',
+			saveChanges: 'Değişiklikleri kaydet',
+			deleteTitle: 'Bu program silinsin mi?',
+			deleteMessage:
+				'“{{name}}” bu tarayıcıdan kaldırılacak. Diğer kayıtlı programlarınız yerinde kalacak.',
+			deleteAction: 'Programı sil',
+			deleteAll: 'Tümünü sil',
+			deleteAllTitle_one: 'Program silinsin mi?',
+			deleteAllTitle_other: '{{count}} programın tümü silinsin mi?',
+			deleteAllMessage:
+				'{{term}} döneminin bütün kayıtlı programları bu tarayıcıdan kaldırılacak. Diğer dönemlerin programları kalacak.',
+			deleteCount_one: '1 programı sil',
+			deleteCount_other: '{{count}} programı sil',
+			deleted_one: 'Program silindi',
+			deleted_other: '{{count}} program silindi'
+		},
 		university: 'Yaşar Üniversitesi',
 		days: {
 			Monday: 'Pzt',
@@ -411,36 +465,29 @@ export const tr = {
 		scheduleWasLoaded: '"{{name}}" programı başarıyla yüklendi!'
 	},
 	welcome: {
-		title: "YU Scheduler'a Hoş Geldiniz!",
-		description:
-			'YU Scheduler, Yaşar Üniversitesi öğrencileri için kapsamlı bir ders planlama aracıdır. Kolay kullanımlı arayüzüyle ders programlarınızı oluşturun ve yönetin.',
-		features: 'Yapabilecekleriniz:',
-		feature1: 'Tüm mevcut dersleri arayın ve seçin',
-		feature2: 'Otomatik olarak optimize edilmiş programlar oluşturun',
-		feature3: 'Uygun olmayan zaman dilimlerini engelleyin',
-		feature4: 'Birden fazla programı kaydedin ve yönetin',
-		updates: {
-			title: 'Son Güncellemeler',
-			term: '2025–2026 Yaz',
-			items: {
-				termCoursesAdded: 'Yaz dönemi dersleri sisteme eklenmiştir'
-			},
-			addedOn: 'Eklendi: 4 Haziran Perşembe'
-		},
-		dataSource: {
-			title: 'Bu veriler nereden geliyor?',
-			body: "Ders ve program verileri, Yaşar Üniversitesi'nin resmi OBS Bologna bilgi sisteminden alınır ve açık kaynaklı bir tarayıcı (yu-data) ile derlenir. Eksik olabilir veya üniversitenin yaptığı son değişikliklerin gerisinde kalabilir.",
-			verify:
-				'Kayıt yaptırmadan önce bilgileri her zaman <a href="https://obs.yasar.edu.tr/oibs/bologna/" target="_blank" rel="noopener noreferrer">obs.yasar.edu.tr</a> adresindeki orijinal kaynaktan doğrulayın.'
-		},
-		importantNotice:
-			'En doğru bilgi için lütfen ders programınızı <a href="https://oim.yasar.edu.tr/ders-kayitlari" target="_blank" rel="noopener noreferrer">oim.yasar.edu.tr/ders-kayitlari</a> adresinden kontrol ediniz.',
-		disclaimer:
-			'Bu araç, öğrencilerin ders programlarını daha hızlı bir şekilde oluşturmalarına yardımcı olmak için tasarlanmıştır ve Yaşar Üniversitesi ile bağlantılı değildir.',
-		privacyNote:
-			'Tüm veriler tarayıcınızda yerel olarak saklanır ve işlenir; harici sunuculara hiçbir şey gönderilmez.',
-		dontShowAgain: 'Bir Daha Gösterme',
+		title: 'YU Scheduler’a hoş geldiniz',
+		buildTitle: 'Haftanızı kurun',
+		build: 'Dersleri seçin, dolu saatlerinizi engelleyin ve uygun programları karşılaştırın.',
+		keepTitle: 'Beğendiklerinizi saklayın',
+		keep: 'Kayıtlı programlar bu tarayıcıda kalır. Yanınızda bir kopya olsun isterseniz PNG indirin.',
+		note: 'YU Scheduler bağımsız bir planlayıcıdır. Kayıt olmadan önce ders bilgilerini Yaşar Üniversitesi OBS’den kontrol edin.',
+		dontShowAgain: 'Bir daha gösterme',
 		getStarted: 'Başlayın'
+	},
+	about: {
+		title: 'YU Scheduler hakkında',
+		dataTitle: 'Veriler nereden geliyor?',
+		data: 'Ders ve program verileri Yaşar Üniversitesi OBS’den gelir. Açık kaynaklı bir araçla toplandığı için eksik veya eski olabilir.',
+		privacyTitle: 'Verileriniz sizde kalır',
+		privacy:
+			'Dersleriniz ve programlarınız bu tarayıcıda saklanır. Hiçbir şey sunucuya gönderilmez.',
+		note: 'YU Scheduler’ın Yaşar Üniversitesi ile bağlantısı yoktur. Kayıt olmadan önce programınızı {{link}} adresinden kontrol edin.',
+		links: {
+			obs: 'Ders verileri · OBS Bologna',
+			github: 'Kaynak kod · GitHub',
+			portfolio: 'Geliştirici · Portfolyo',
+			linkedin: 'Geliştirici · LinkedIn'
+		}
 	},
 	common: {
 		cancel: 'İptal',

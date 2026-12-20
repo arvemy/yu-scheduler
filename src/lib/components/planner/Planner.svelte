@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { BookOpen, MousePointer, TriangleAlert, Undo2, WifiOff } from '@lucide/svelte';
-	import { onMount, tick } from 'svelte';
+	import { onMount, tick, type ComponentProps } from 'svelte';
 	import { toast } from 'svelte-sonner';
 	import Notice from '#lib/components/ui/Notice.svelte';
 	import { i18n, t } from '#lib/i18n/index.js';
@@ -12,16 +12,26 @@
 		WEEKDAYS
 	} from '#lib/planner/meetings.js';
 	import type { Meeting } from '#lib/planner/meetings.js';
-	import { Planner, scheduleKey } from '#lib/planner/planner.svelte.js';
+	import { Planner } from '#lib/planner/planner.svelte.js';
+	import { pngName, savedPlan, scheduleKey } from '#lib/planner/saved.js';
 	import { fromUnits } from '#lib/planner/units.js';
 	import { weekClasses } from '#lib/planner/week.js';
 	import { DAYS_OF_WEEK } from '#lib/scheduler/constants.js';
 	import { timeToMinutes } from '#lib/scheduler/helpers.js';
 	import { STORAGE_KEYS } from '#lib/storage/keys.js';
-	import { getSavedSchedules } from '#lib/storage/savedSchedules.js';
+	import { buildOptionGroups } from '#lib/scheduler/selection.js';
+	import {
+		addSavedSchedule,
+		getSavedSchedules,
+		removeSavedSchedules,
+		renameSavedSchedule,
+		restoreSavedSchedules
+	} from '#lib/storage/savedSchedules.js';
+	import type { SavedSchedule } from '#lib/types/index.js';
 	import { devWarn } from '#lib/utils/logger.js';
 	import { pngSize, savePng } from '#lib/utils/savePng.js';
 	import CoursePanel from './CoursePanel.svelte';
+	import type ExportSheetType from './ExportSheet.svelte';
 	import GridOptions from './GridOptions.svelte';
 	import IssueNotice from './IssueNotice.svelte';
 	import NoSetTime from './NoSetTime.svelte';
@@ -67,31 +77,121 @@
 		weekends || weekendCourse || marked.some(needsWeekend) ? DAYS_OF_WEEK.length : WEEKDAYS
 	);
 
-	let savedVersion = $state(0);
+	// Saved schedules live in localStorage, so they are read again after each change.
+	let saved = $state.raw(getSavedSchedules());
+	const refreshSaved = () => (saved = getSavedSchedules());
+
 	/** The saved copy of the schedule on screen, if there is one */
 	const savedCopy = $derived.by(() => {
-		void savedVersion; // Saved schedules live in localStorage, so read them again on change.
-		if (!planner.schedule) return null;
 		const key = scheduleKey(planner.schedule);
+		if (!key) return null;
 		return (
-			getSavedSchedules().find(
-				({ term, scheduleData }) =>
-					term === planner.term && scheduleKey(scheduleData.schedules[0]) === key
-			) ?? null
+			saved.find((item) => item.term === planner.term && scheduleKey(savedPlan(item)) === key) ??
+			null
 		);
 	});
 
 	let saveOpen = $state(false);
 	let listOpen = $state(false);
+	const openList = () => {
+		refreshSaved();
+		listOpen = true;
+	};
+	const openSave = () => {
+		refreshSaved();
+		listOpen = false;
+		saveOpen = true;
+	};
+
+	/** Change what is stored. Returns false, and says so, when that fails. */
+	const change = (action: () => void): boolean => {
+		try {
+			action();
+			return true;
+		} catch (err) {
+			devWarn('Failed to change the saved schedules', err);
+			toast.error(t('planner.saved.changeFailed'), {
+				description: t('planner.saved.failedDetail')
+			});
+			return false;
+		} finally {
+			refreshSaved();
+		}
+	};
+	const undoable = (undo: () => void) => ({
+		duration: 8000,
+		action: { label: t('planner.undo'), onClick: undo }
+	});
+
+	const save = (name: string, replace: SavedSchedule | undefined) => {
+		const { result, schedule, term } = planner;
+		saveOpen = false;
+		if (!result || !schedule || !term) return;
+		const { courses, or } = fromUnits(planner.units);
+		const groups = buildOptionGroups(courses, or);
+		try {
+			const added = addSavedSchedule(
+				{
+					name,
+					term,
+					selectedCourses: courses,
+					...(groups.length > 0 && { courseOptionGroups: groups }),
+					scheduleData: { ...result, schedules: [schedule] },
+					blockedHours: planner.blocked,
+					activeScheduleIndex: 0
+				},
+				replace?.id
+			);
+			if (replace) {
+				toast.success(t('planner.saved.done'), {
+					description: t('planner.saved.doneReplaced', { name, replaced: replace.name }),
+					...undoable(() =>
+						change(() => {
+							removeSavedSchedules([added.id]);
+							restoreSavedSchedules([replace]);
+						})
+					)
+				});
+			} else {
+				toast.success(t('planner.saved.done'), {
+					description: t('planner.saved.doneDetail', { name })
+				});
+			}
+		} catch (err) {
+			devWarn('Failed to save the schedule', err);
+			toast.error(t('planner.saved.failed'), {
+				description: t('planner.saved.failedDetail'),
+				duration: 8000,
+				action: { label: t('planner.saved.downloadInstead'), onClick: downloadShown }
+			});
+		}
+		refreshSaved();
+	};
+
+	const load = (item: SavedSchedule) => {
+		listOpen = false;
+		const undo = planner.openSaved(item);
+		toast.success(t('planner.saved.loaded'), {
+			description: t('planner.saved.loadedDetail', { name: item.name }),
+			...undoable(undo)
+		});
+	};
+
+	const remove = (items: SavedSchedule[]) => {
+		if (!change(() => removeSavedSchedules(items.map(({ id }) => id)))) return;
+		toast.success(t('planner.saved.deleted', { count: items.length }), {
+			...(items.length === 1 && { description: items[0].name }),
+			...undoable(() => change(() => restoreSavedSchedules(items)))
+		});
+	};
 
 	// The image is drawn from a sheet that is only mounted meanwhile.
-	let preparing = $state(false);
+	let exported = $state.raw<ComponentProps<typeof ExportSheetType> | null>(null);
 	let sheet = $state<HTMLElement | null>(null);
-	let ExportSheet = $state.raw<typeof import('./ExportSheet.svelte').default | null>(null);
-	const download = async () => {
-		if (preparing) return;
-		preparing = true;
-		const file = `schedule-${planner.index + 1}.png`;
+	let ExportSheet = $state.raw<typeof ExportSheetType | null>(null);
+	const download = async (content: ComponentProps<typeof ExportSheetType>, file: string) => {
+		if (exported) return;
+		exported = content;
 		let id: string | number | undefined;
 		try {
 			ExportSheet = (await import('./ExportSheet.svelte')).default;
@@ -106,11 +206,22 @@
 			toast.error(t('planner.toolbar.downloadFailed'), {
 				id,
 				description: t('planner.toolbar.downloadFailedDetail'),
-				action: { label: t('planner.toolbar.retry'), onClick: () => void download() }
+				action: {
+					label: t('planner.toolbar.retry'),
+					onClick: () => void download(content, file)
+				}
 			});
 		} finally {
-			preparing = false;
+			exported = null;
 		}
+	};
+	const downloadShown = () => {
+		const { schedule, term, meta, colors } = planner;
+		if (!schedule || !term) return;
+		void download(
+			{ title: savedCopy?.name ?? t('planner.toolbar.title'), term, schedule, meta, colors },
+			savedCopy ? pngName(savedCopy.name) : `schedule-${planner.index + 1}.png`
+		);
 	};
 
 	// Shown once, the first time some time is blocked.
@@ -137,7 +248,7 @@
 		terms={planner.terms}
 		term={planner.term}
 		onChangeTerm={(term) => term !== planner.term && planner.selectTerm(term)}
-		onOpenSaved={() => (listOpen = true)}
+		onOpenSaved={openList}
 		{onOpenAbout}
 	/>
 	<main class="flex min-h-0 flex-1">
@@ -151,10 +262,10 @@
 				total={planner.schedules.length}
 				saved={savedCopy !== null}
 				disabled={!planner.schedule || planner.updating}
-				{preparing}
+				preparing={exported !== null}
 				onStep={(by) => planner.step(by)}
-				onDownload={download}
-				onSave={() => (savedCopy ? (listOpen = true) : (saveOpen = true))}
+				onDownload={downloadShown}
+				onSave={savedCopy ? openList : openSave}
 			/>
 
 			{#if planner.status === 'error'}
@@ -214,7 +325,9 @@
 						</div>
 					{/if}
 				</WeekGrid>
-				{#if planner.untimed.length > 0}<NoSetTime {planner} />{/if}
+				{#if planner.untimed.length > 0}
+					<NoSetTime untimed={planner.untimed} meta={planner.meta} colors={planner.colors} />
+				{/if}
 				<GridOptions bind:evenings bind:weekends {eveningCourse} {weekendCourse} />
 			{/if}
 
@@ -239,46 +352,37 @@
 	</main>
 </div>
 
-{#if preparing && ExportSheet}
+{#if exported && ExportSheet}
 	<div class="pointer-events-none fixed top-0 left-[-20000px]" aria-hidden="true" inert>
-		<div bind:this={sheet} class="w-fit">
-			<ExportSheet {planner} title={savedCopy?.name ?? t('planner.toolbar.title')} />
-		</div>
+		<div bind:this={sheet} class="w-fit"><ExportSheet {...exported} /></div>
 	</div>
 {/if}
 
 <!-- Loaded when first opened, to keep them out of the first download. -->
-{#if saveOpen && planner.result}
-	{#await import('#lib/components/SaveScheduleDialog.svelte') then { default: SaveScheduleDialog }}
-		<SaveScheduleDialog
-			open={saveOpen}
-			onClose={() => (saveOpen = false)}
-			onSaved={({ name }) => {
-				savedVersion += 1;
-				toast.success(t('savedSchedules.scheduleWasSaved', { name }));
-			}}
-			term={planner.term ?? ''}
-			selectedCourses={planner.courses}
-			scheduleData={planner.result}
-			blockedHours={planner.blocked}
-			activeScheduleIndex={planner.index}
-			orConnections={fromUnits(planner.units).or}
-		/>
+{#if saveOpen}
+	{#await import('./SaveDialog.svelte') then { default: SaveDialog }}
+		<SaveDialog bind:open={saveOpen} {planner} {saved} onSave={save} />
 	{/await}
 {/if}
 {#if listOpen}
-	{#await import('#lib/components/SavedSchedulesDialog.svelte') then { default: SavedSchedulesDialog }}
-		<SavedSchedulesDialog
-			open={listOpen}
-			onClose={() => {
-				listOpen = false;
-				savedVersion += 1;
+	{#await import('./SavedDialog.svelte') then { default: SavedDialog }}
+		<SavedDialog
+			bind:open={listOpen}
+			{planner}
+			{saved}
+			downloading={exported !== null}
+			onLoad={load}
+			onDownload={(item, meta, colors) => {
+				const schedule = savedPlan(item);
+				if (!schedule) return;
+				void download(
+					{ title: item.name, term: item.term, schedule, meta, colors },
+					pngName(item.name)
+				);
 			}}
-			onLoadSchedule={(saved) => {
-				planner.openSaved(saved);
-				toast.success(t('savedSchedules.scheduleWasLoaded', { name: saved.name }));
-			}}
-			currentTerm={planner.term}
+			onRename={(item, name) => change(() => renameSavedSchedule(item.id, name))}
+			onDelete={remove}
+			onSaveCurrent={planner.schedule && !planner.updating ? openSave : undefined}
 		/>
 	{/await}
 {/if}

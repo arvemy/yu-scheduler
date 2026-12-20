@@ -191,6 +191,60 @@ export const en = {
 				'These courses can’t all be taken together in the hours you left open. Free some time or remove a course.',
 			unblockAll: 'Unblock all hours'
 		},
+		saved: {
+			saveTitle: 'Save schedule',
+			save: 'Save schedule',
+			saveCurrent: 'Save current schedule',
+			name: 'Schedule name',
+			nameRequired: 'Enter a name for the schedule.',
+			defaultName: 'Schedule {{number}}',
+			where: 'This schedule will be saved in this browser on this device.',
+			full: 'Your saved list is full',
+			fullDetail: 'This browser keeps {{count}} schedules. Choose one to replace.',
+			savedOn: '{{term}} · saved {{date}}',
+			willDelete: '“{{name}}” will be deleted.',
+			replace: 'Replace and save',
+			done: 'Schedule saved',
+			doneDetail: '“{{name}}” is in your saved schedules.',
+			doneReplaced: '“{{name}}” took the place of “{{replaced}}”.',
+			failed: 'Couldn’t save the schedule',
+			failedDetail: 'Browser storage is full or turned off.',
+			downloadInstead: 'Download PNG',
+			changeFailed: 'Couldn’t update your saved schedules',
+			count_one: '1 schedule',
+			count_other: '{{count}} schedules',
+			empty: 'No saved schedules yet',
+			emptyTerm: 'No saved schedules for {{term}}',
+			emptyDetail: 'Save a week you like to compare it with other options.',
+			more: 'Options for {{name}}',
+			daysOff_one: '1 day off',
+			daysOff_other: '{{count}} days off',
+			noDaysOff: 'No days off',
+			starts: 'Starts {{time}}',
+			gaps: '{{count}} h of gaps',
+			noGaps: 'No gaps',
+			current: 'Current schedule',
+			load: 'Load schedule',
+			loaded: 'Schedule loaded',
+			loadedDetail: '“{{name}}” replaced your selection.',
+			termGone: 'Term no longer available',
+			rename: 'Rename',
+			renameTitle: 'Rename schedule',
+			saveChanges: 'Save changes',
+			deleteTitle: 'Delete this schedule?',
+			deleteMessage:
+				'“{{name}}” will be removed from this browser. Your other saved schedules will stay available.',
+			deleteAction: 'Delete schedule',
+			deleteAll: 'Delete all',
+			deleteAllTitle_one: 'Delete the schedule?',
+			deleteAllTitle_other: 'Delete all {{count}} schedules?',
+			deleteAllMessage:
+				'Every saved schedule for {{term}} will be removed from this browser. Schedules from other terms stay.',
+			deleteCount_one: 'Delete 1 schedule',
+			deleteCount_other: 'Delete {{count}} schedules',
+			deleted_one: 'Schedule deleted',
+			deleted_other: '{{count}} schedules deleted'
+		},
 		university: 'Yaşar University',
 		days: {
 			Monday: 'Mon',
@@ -412,36 +466,28 @@ export const en = {
 		scheduleWasLoaded: 'Schedule "{{name}}" has been loaded successfully!'
 	},
 	welcome: {
-		title: 'Welcome to YU Scheduler!',
-		description:
-			'YU Scheduler is your comprehensive course planning tool for Yaşar University. Easily create and manage your class schedules with our intuitive interface.',
-		features: "Here's what you can do:",
-		feature1: 'Search and select courses from all available options',
-		feature2: 'Generate optimized schedules automatically',
-		feature3: "Block specific time slots that don't work for you",
-		feature4: 'Save and manage multiple schedule options',
-		updates: {
-			title: 'Latest Updates',
-			term: '2025–2026 Summer',
-			items: {
-				termCoursesAdded: 'Summer term courses have been added to the system'
-			},
-			addedOn: 'Added on: Thursday, Jun 4'
-		},
-		dataSource: {
-			title: 'Where this data comes from',
-			body: "Course and program data is sourced from Yaşar University's official OBS Bologna information system and compiled by an open-source crawler (yu-data). It may be incomplete or lag behind recent changes the university makes.",
-			verify:
-				'Always confirm the details against the original source at <a href="https://obs.yasar.edu.tr/oibs/bologna/" target="_blank" rel="noopener noreferrer">obs.yasar.edu.tr</a> before you register.'
-		},
-		importantNotice:
-			'Please verify your schedule at <a href="https://oim.yasar.edu.tr/ders-kayitlari" target="_blank" rel="noopener noreferrer">oim.yasar.edu.tr/ders-kayitlari</a> for the most accurate information.',
-		disclaimer:
-			'This tool is designed to help students plan their schedules more effectively and is not affiliated with Yaşar University.',
-		privacyNote:
-			'All data is stored and processed locally in your browser; nothing is transmitted to external servers.',
-		dontShowAgain: "Don't show this again",
-		getStarted: 'Get Started'
+		title: 'Welcome to YU Scheduler',
+		buildTitle: 'Build your week',
+		build: 'Choose courses, block busy hours and compare schedules that fit.',
+		keepTitle: 'Keep your favorites',
+		keep: 'Saved schedules stay in this browser. Download a PNG to take a copy with you.',
+		note: 'YU Scheduler is an independent planner. Check course details in Yaşar University’s OBS before registering.',
+		dontShowAgain: 'Don’t show again',
+		getStarted: 'Get started'
+	},
+	about: {
+		title: 'About YU Scheduler',
+		dataTitle: 'Where the data comes from',
+		data: 'Course and program data comes from Yaşar University’s OBS. An open-source tool collects it, so it can be incomplete or out of date.',
+		privacyTitle: 'Your data stays here',
+		privacy: 'Your courses and schedules are kept in this browser. Nothing is sent to a server.',
+		note: 'YU Scheduler is not affiliated with Yaşar University. Check your timetable on {{link}} before you register.',
+		links: {
+			obs: 'Course data · OBS Bologna',
+			github: 'Source code · GitHub',
+			portfolio: 'Developer · Portfolio',
+			linkedin: 'Developer · LinkedIn'
+		}
 	},
 	common: {
 		cancel: 'Cancel',
