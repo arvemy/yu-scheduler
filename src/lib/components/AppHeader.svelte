@@ -339,7 +339,7 @@
 		-webkit-background-clip: text;
 		-webkit-text-fill-color: transparent;
 		background-clip: text;
-		text-shadow: 0 2px 8px rgba(25, 118, 210, 0.1);
+		text-shadow: 0 2px 8px color-mix(in srgb, var(--color-primary) 10%, transparent);
 		text-align: center;
 		/* Fixed line-height and min-height to prevent CLS */
 		line-height: 1.2;
@@ -379,7 +379,7 @@
 	}
 
 	:global(.program-trigger:hover) {
-		border-color: rgba(25, 118, 210, 0.5);
+		border-color: color-mix(in srgb, var(--color-primary) 50%, transparent);
 	}
 
 	:global(.program-trigger .term-value) {
@@ -426,7 +426,7 @@
 		height: 40px;
 		padding: 0 var(--space-md);
 		border-radius: var(--radius-md);
-		border: 2px solid rgba(25, 118, 210, 0.2);
+		border: 2px solid color-mix(in srgb, var(--color-primary) 20%, transparent);
 		background: var(--surface);
 		cursor: pointer;
 		font-weight: 800;
@@ -438,7 +438,7 @@
 	}
 
 	:global(.term-trigger:hover) {
-		border-color: rgba(25, 118, 210, 0.5);
+		border-color: color-mix(in srgb, var(--color-primary) 50%, transparent);
 	}
 
 	:global(.term-trigger:focus) {
@@ -499,12 +499,12 @@
 	}
 
 	:global(.select-item[data-highlighted]) {
-		background: rgba(25, 118, 210, 0.08);
+		background: color-mix(in srgb, var(--color-primary) 8%, transparent);
 		color: var(--primary-dark);
 	}
 
 	:global(.select-item[data-selected]) {
-		background: rgba(25, 118, 210, 0.12);
+		background: color-mix(in srgb, var(--color-primary) 12%, transparent);
 		color: var(--primary-dark);
 		font-weight: 600;
 	}
@@ -538,7 +538,7 @@
 	}
 
 	:global(.menu-item[data-highlighted]) {
-		background: rgba(25, 118, 210, 0.08);
+		background: color-mix(in srgb, var(--color-primary) 8%, transparent);
 		color: var(--primary-dark);
 	}
 

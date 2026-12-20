@@ -621,7 +621,7 @@
 	}
 
 	.day-header:hover:not(.blocked) {
-		background: rgba(25, 118, 210, 0.08);
+		background: color-mix(in srgb, var(--color-primary) 8%, transparent);
 		color: var(--primary);
 	}
 
@@ -652,7 +652,7 @@
 	}
 
 	.slot-header:hover:not(.blocked) {
-		background: rgba(25, 118, 210, 0.08);
+		background: color-mix(in srgb, var(--color-primary) 8%, transparent);
 		color: var(--primary);
 	}
 
@@ -689,7 +689,7 @@
 	}
 
 	.cell:hover:not(.blocked) {
-		background: rgba(25, 118, 210, 0.04);
+		background: color-mix(in srgb, var(--color-primary) 4%, transparent);
 	}
 
 	.cell.blocked {
@@ -952,7 +952,7 @@
 	}
 
 	.slot-row:hover:not(.blocked) {
-		background: rgba(25, 118, 210, 0.04);
+		background: color-mix(in srgb, var(--color-primary) 4%, transparent);
 	}
 
 	.slot-time-mobile {

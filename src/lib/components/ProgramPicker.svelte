@@ -280,13 +280,13 @@
 
 	.picker-all:hover,
 	.program-item:hover {
-		background: rgba(25, 118, 210, 0.08);
+		background: color-mix(in srgb, var(--color-primary) 8%, transparent);
 		color: var(--primary-dark);
 	}
 
 	.picker-all.selected,
 	.program-item.selected {
-		background: rgba(25, 118, 210, 0.12);
+		background: color-mix(in srgb, var(--color-primary) 12%, transparent);
 		color: var(--primary-dark);
 		font-weight: 600;
 	}

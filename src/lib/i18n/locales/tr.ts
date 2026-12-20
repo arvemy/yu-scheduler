@@ -269,6 +269,7 @@ export const tr = {
 	common: {
 		cancel: 'İptal',
 		close: 'Kapat',
+		clear: 'Temizle',
 		save: 'Kaydet',
 		delete: 'Sil',
 		edit: 'Düzenle',
