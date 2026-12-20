@@ -42,7 +42,9 @@ export const tr = {
 			none: 'Eşleşen program yok',
 			associate: 'Ön lisans programları',
 			bachelor: 'Lisans programları',
-			master: 'Yüksek lisans programları'
+			master: 'Yüksek lisans programları',
+			doctorate: 'Doktora programları',
+			arts: 'Sanatta yeterlik programları'
 		},
 		search: {
 			found: '{{program}} · {{courses}}',

@@ -69,4 +69,10 @@ def merge_languages(
         else:
             existing.name_en = program.name_en
             existing.faculty_en = program.faculty_en
+    for program in merged.values():
+        if program.degree == "doctorate" and (
+            "SANATTA YETERL" in (program.name_tr or "").upper()
+            or "proficiency in art" in (program.name_en or "").lower()
+        ):
+            program.degree = "arts"
     return list(merged.values())

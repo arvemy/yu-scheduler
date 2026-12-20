@@ -3,7 +3,7 @@ import type { ProgramMeta } from '#lib/types/index.js';
 import { normalizeForSearch } from '#lib/utils/search.js';
 import { localizedTitle } from './titles.js';
 
-const DEGREES = ['bachelor', 'associate', 'master'] as const;
+const DEGREES = ['bachelor', 'associate', 'master', 'doctorate', 'arts'] as const;
 
 export interface ProgramGroup {
 	degree: (typeof DEGREES)[number];

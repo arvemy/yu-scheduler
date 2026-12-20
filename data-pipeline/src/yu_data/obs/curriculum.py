@@ -79,6 +79,9 @@ def parse_curriculum(html: str) -> Curriculum:
     current_semester: int | None = None
     for tr in _grid_rows(table):
         bgcolor = (tr.get("bgcolor") or "").lower()
+        if not bgcolor:
+            color = re.search(r"background-color:\s*(#[0-9a-f]{6})", tr.get("style", "").lower())
+            bgcolor = color[1] if color else ""
         classes = tr.get("class") or []
         raw = str(tr)
         myid = _to_int(tr.get("myid"))
@@ -139,10 +142,15 @@ def parse_curriculum(html: str) -> Curriculum:
             # Not a recognizable course/group row (e.g. a totals row); skip.
             continue
 
+        control = tr.select_one('a[id*="btnDersAyrinti"][onclick]')
+        detail = re.search(
+            r"prolizOpenCourseDetails\((\d+)\)", control["onclick"] if control else ""
+        )
         curriculum.rows.append(
             GridRow(
                 myid=myid,
                 kind="course",
+                course_id=detail[1] if detail else None,
                 semester=current_semester,
                 code=code,
                 title=cells[2] or None,

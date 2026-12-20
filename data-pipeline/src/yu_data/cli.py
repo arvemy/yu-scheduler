@@ -114,6 +114,12 @@ def build_parser() -> argparse.ArgumentParser:
     scheduler_export.configure_parser(export_parser)
     export_parser.set_defaults(func=scheduler_export.run)
 
+    detail = sub.add_parser("course-links", help="Resolve OBS detail links for a term.")
+    detail.add_argument("term", type=Path, help="Scheduler term JSON file")
+    detail.add_argument("--offline", action="store_true", help="Use saved OBS pages only")
+    detail.add_argument("--dry-run", action="store_true")
+    detail.set_defaults(func=scheduler_export.course_links)
+
     return parser
 
 

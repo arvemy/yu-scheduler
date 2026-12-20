@@ -42,7 +42,9 @@ export const en = {
 			none: 'No matching programs',
 			associate: 'Associate programs',
 			bachelor: 'Bachelor’s programs',
-			master: 'Master’s programs'
+			master: 'Master’s programs',
+			doctorate: 'Doctoral programs',
+			arts: 'Proficiency in Art programs'
 		},
 		search: {
 			found: '{{courses}} in {{program}}',

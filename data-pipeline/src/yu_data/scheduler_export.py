@@ -13,9 +13,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import subprocess
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
+from .schedules.term_pdf import extract_text, TIMED_ROW_RE, UNTIMED_ROW_RE, TRAILING_TIME_RE
+from .obs.links import doctoral_catalog, resolve_links, unit_of
 from .obs.text import normalize_ws
 
 
@@ -54,7 +58,7 @@ def _program_course_codes(program: dict) -> list[str]:
             for option in req.get("options", []):
                 if isinstance(option, dict) and option.get("course_code"):
                     codes.add(option["course_code"])
-    return sorted(codes)
+    return sorted({normalize_ws(code) for code in codes})
 
 
 # OBS occasionally returns the same English name for a program's thesis and
@@ -106,6 +110,24 @@ def _disambiguate_en_names(programs: list[dict]) -> None:
                 program["name"]["en"] = f"{name_en} {suffix}"
 
 
+def normalized_courses(courses: dict) -> dict:
+    """Match frontend whitespace rules without losing OBS data to duplicate keys."""
+    result = {}
+    for raw_code, course in courses.items():
+        code = normalize_ws(raw_code)
+        if code not in result:
+            result[code] = course
+            continue
+        current = result[code]
+        if current.get("akts") is None and course.get("akts") is not None:
+            current["akts"] = course["akts"]
+        for field in ("obs", "title"):
+            for lang, value in (course.get(field) or {}).items():
+                if value and not (current.get(field) or {}).get(lang):
+                    current.setdefault(field, {})[lang] = value
+    return result
+
+
 def build_scheduler_catalog(catalog: dict) -> dict:
     """Project the full OBS catalog onto the slim scheduler schema."""
     courses = {
@@ -132,7 +154,7 @@ def build_scheduler_catalog(catalog: dict) -> dict:
     return {
         "academic_year": catalog.get("academic_year"),
         "generated_at": catalog.get("generated_at"),
-        "courses": courses,
+        "courses": normalized_courses(courses),
         "programs": programs,
     }
 
@@ -145,8 +167,70 @@ def write_json(path: Path, data: Any) -> None:
     )
 
 
+def enrich(catalog: dict, cache: Path) -> None:
+    courses = catalog["courses"] = normalized_courses(catalog["courses"])
+    existing_ids = {p["id"] for p in catalog["programs"]}
+    slim = build_scheduler_catalog(doctoral_catalog(cache, existing_ids))
+    catalog["programs"].extend(slim["programs"])
+    for code, course in slim["courses"].items():
+        current = courses.get(code, {})
+        if current.get("akts") is None and not any((current.get("obs") or {}).values()):
+            courses[code] = course
+
+    resolve_links(courses, cache)
+
+
+def course_links(args: argparse.Namespace) -> int:
+    year = args.term.stem.split("_")[0]
+    path = args.term.parent.parent / "catalog" / f"{year}.json"
+    catalog = json.loads(path.read_text(encoding="utf-8"))
+    term = json.loads(args.term.read_text(encoding="utf-8"))
+    courses = normalized_courses(catalog["courses"])
+    codes = dict.fromkeys(normalize_ws(code) for code in term)
+    units = Counter(unit for code in codes if (unit := unit_of(courses.get(code, {}))))
+    print(f"{units.total()} pending courses across {len(units)} programs", flush=True)
+    if args.dry_run:
+        return 0
+    cache = Path("dist/obs") / year
+    cache.mkdir(parents=True, exist_ok=True)
+    status = 0
+    if not args.offline:
+        result = subprocess.run([
+            "node", str(Path(__file__).parent / "obs" / "browser.mjs"), str(cache),
+            *(unit for unit, _ in units.most_common()),
+        ])
+        status = result.returncode
+    enrich(catalog, cache)
+    tmp = path.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    tmp.replace(path)
+    return status
+
+
+def add_titles(slim: dict, text: str, previous: dict) -> None:
+    """Use a prior translation only when the registrar confirms code and title."""
+    slim["courses"] = normalized_courses(slim["courses"])
+    old = normalized_courses(previous.get("courses", {}))
+    for line in text.splitlines():
+        row = TIMED_ROW_RE.match(line) or UNTIMED_ROW_RE.match(line)
+        if not row:
+            continue
+        code = f"{row['prefix']} {row['number']}"
+        title = normalize_ws(row["title"])
+        if code in slim["courses"] or not title or TRAILING_TIME_RE.search(title):
+            continue
+        names = _localized(old.get(code, {}).get("title"))
+        if title not in names.values():
+            # The PDF has no language column. Follow localizedTitle's convention
+            # for untranslated text unless the spelling marks it as Turkish.
+            turkish = any(char in title for char in "ÇĞİÖŞÜçğıöşü")
+            names = {"tr": title, "en": None if turkish else title}
+        slim["courses"][code] = {"title": names, "akts": None, "obs": _localized(None)}
+
+
 def configure_parser(parser: argparse.ArgumentParser) -> None:
     """Register the export-catalog arguments on ``parser``."""
+    parser.add_argument("--term-pdf", type=Path, action="append", default=[])
     parser.add_argument("--academic-year", default="2025-2026")
     parser.add_argument(
         "--catalog",
@@ -182,6 +266,13 @@ def run(args: argparse.Namespace) -> int:
 
     catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
     slim = build_scheduler_catalog(catalog)
+    enrich(slim, cwd / "dist" / "obs" / year)
+    if args.term_pdf:
+        start = int(year.split("-")[0])
+        prior = output.parent / f"{start - 1}-{start}.json"
+        previous = json.loads(prior.read_text(encoding="utf-8")) if prior.is_file() else {}
+        for pdf in args.term_pdf:
+            add_titles(slim, extract_text(pdf), previous)
     write_json(output, slim)
 
     print(

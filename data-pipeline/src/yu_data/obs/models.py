@@ -10,6 +10,7 @@ DEGREE_BY_TYPE = {
     "myo": "associate",
     "lis": "bachelor",
     "yls": "master",
+    "dok": "doctorate",
 }
 
 # Standalone elective pseudo-program to exclude (kept only as a report entry).
@@ -53,6 +54,7 @@ class GridRow:
     mode: str | None = None
     group_id: str | None = None
     is_option: bool = False
+    course_id: str | None = None
 
 
 @dataclass

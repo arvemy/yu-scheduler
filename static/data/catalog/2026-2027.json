@@ -42945,6 +42945,1062 @@
         "tr": "https://obs.yasar.edu.tr/oibs/bologna/progCourses.aspx?lang=tr&curSunit=401282",
         "en": "https://obs.yasar.edu.tr/oibs/bologna/progCourses.aspx?lang=en&curSunit=401282"
       }
+    },
+    "COMP 5600": {
+      "title": {
+        "tr": "PHILOSOPHY OF COMPUTING AND INFORMATION",
+        "en": "PHILOSOPHY OF COMPUTING AND INFORMATION"
+      },
+      "akts": 8,
+      "obs": {
+        "tr": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000568064&lang=tr",
+        "en": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000568064&lang=en"
+      }
+    },
+    "COMP 5690": {
+      "title": {
+        "tr": "SEMINAR",
+        "en": "SEMINAR"
+      },
+      "akts": 4,
+      "obs": {
+        "tr": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000568068&lang=tr",
+        "en": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000568068&lang=en"
+      }
+    },
+    "COMP 5691": {
+      "title": {
+        "tr": "GUIDED RESEARCH",
+        "en": "GUIDED RESEARCH"
+      },
+      "akts": 4,
+      "obs": {
+        "tr": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000568018&lang=tr",
+        "en": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000568018&lang=en"
+      }
+    },
+    "COMP 5699": {
+      "title": {
+        "tr": "THESIS",
+        "en": "THESIS"
+      },
+      "akts": 30,
+      "obs": {
+        "tr": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000568070&lang=tr",
+        "en": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000568070&lang=en"
+      }
+    },
+    "COMP 5699-2": {
+      "title": {
+        "tr": "THESIS",
+        "en": "THESIS"
+      },
+      "akts": 30,
+      "obs": {
+        "tr": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000568071&lang=tr",
+        "en": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000568071&lang=en"
+      }
+    },
+    "COMP 5699-3": {
+      "title": {
+        "tr": "THESIS",
+        "en": "THESIS"
+      },
+      "akts": 30,
+      "obs": {
+        "tr": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000568080&lang=tr",
+        "en": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000568080&lang=en"
+      }
+    },
+    "COMP 5699-4": {
+      "title": {
+        "tr": "THESIS",
+        "en": "THESIS"
+      },
+      "akts": 30,
+      "obs": {
+        "tr": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000568020&lang=tr",
+        "en": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000568020&lang=en"
+      }
+    },
+    "COMP 5699-5": {
+      "title": {
+        "tr": "THESIS",
+        "en": "THESIS"
+      },
+      "akts": 30,
+      "obs": {
+        "tr": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000568077&lang=tr",
+        "en": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000568077&lang=en"
+      }
+    },
+    "COMP 5699-6": {
+      "title": {
+        "tr": "THESIS",
+        "en": "THESIS"
+      },
+      "akts": 30,
+      "obs": {
+        "tr": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000568078&lang=tr",
+        "en": "https://obs.yasar.edu.tr/oibs/bologna/progCourseDetails.aspx?curCourse=4005000568078&lang=en"
+      }
+    },
+    "ADSG 5609": {
+      "title": {
+        "tr": "VISUAL CULTURE",
+        "en": "VISUAL CULTURE"
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "ADSG 5617": {
+      "title": {
+        "tr": "CHAMBER MUSIC I",
+        "en": "CHAMBER MUSIC I"
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "ADSG 5619": {
+      "title": {
+        "tr": "MUSIC COMPOSITION/PERFORMANCE/THEORY I",
+        "en": "MUSIC COMPOSITION/PERFORMANCE/THEORY I"
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "ADSG 5626": {
+      "title": {
+        "tr": "MUSICAL PERSPECTIVES",
+        "en": "MUSICAL PERSPECTIVES"
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "ADSG 5640": {
+      "title": {
+        "tr": "SEMİNAR",
+        "en": null
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "ADSG 5680": {
+      "title": {
+        "tr": "RESEARCH APPLICATION IN ARTS",
+        "en": "RESEARCH APPLICATION IN ARTS"
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "ADSG 5699": {
+      "title": {
+        "tr": "THESIS IN PROFICIENCY IN ARTS",
+        "en": "THESIS IN PROFICIENCY IN ARTS"
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "ARCH 5660": {
+      "title": {
+        "tr": "FOCUSED STUDY",
+        "en": "FOCUSED STUDY"
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "ARCH 5690": {
+      "title": {
+        "tr": "SEMINAR",
+        "en": "SEMINAR"
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "ARCH 5699": {
+      "title": {
+        "tr": "TEZ",
+        "en": "TEZ"
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "ARCH 5699-3": {
+      "title": {
+        "tr": "TEZ",
+        "en": "TEZ"
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "ARCH 5699-4": {
+      "title": {
+        "tr": "TEZ",
+        "en": "TEZ"
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "ARCH 5699-5": {
+      "title": {
+        "tr": "TEZ",
+        "en": "TEZ"
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "ARCH 5699-6": {
+      "title": {
+        "tr": "TEZ",
+        "en": "TEZ"
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "CE 4851": {
+      "title": {
+        "tr": "ENDÜSTRİYEL DENEYİM I",
+        "en": null
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "COMP 4851": {
+      "title": {
+        "tr": "ENDÜSTRİYEL DENEYİM I",
+        "en": null
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "COMP 4852": {
+      "title": {
+        "tr": "ENDÜSTRİYEL DENEYİM II",
+        "en": null
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "ECON 5650": {
+      "title": {
+        "tr": "THESIS",
+        "en": "THESIS"
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "EEE 4851": {
+      "title": {
+        "tr": "ENDÜSTRİYEL DENEYİM I",
+        "en": null
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "EEE 5690": {
+      "title": {
+        "tr": "SEMINAR",
+        "en": "SEMINAR"
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "EEE 5691": {
+      "title": {
+        "tr": "GUIDED RESEARCH",
+        "en": "GUIDED RESEARCH"
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "EEE 5699": {
+      "title": {
+        "tr": "THESIS",
+        "en": "THESIS"
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "ESE 4851": {
+      "title": {
+        "tr": "ENDÜSTRİYEL DENEYİM I",
+        "en": null
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "FINC 5603": {
+      "title": {
+        "tr": "QUANTITATIVE METHODS IN FINANCE",
+        "en": "QUANTITATIVE METHODS IN FINANCE"
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "FINC 5653": {
+      "title": {
+        "tr": "DIRECTED READINGS IN FINANCE I",
+        "en": "DIRECTED READINGS IN FINANCE I"
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "FINC 5656": {
+      "title": {
+        "tr": "CONTEMPORARY ISSUES IN FINANCE",
+        "en": "CONTEMPORARY ISSUES IN FINANCE"
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "FINC 5663": {
+      "title": {
+        "tr": "BEHAVIORAL FINANCE",
+        "en": "BEHAVIORAL FINANCE"
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "FINC 5670": {
+      "title": {
+        "tr": "SEMINAR",
+        "en": "SEMINAR"
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "FINC 5699": {
+      "title": {
+        "tr": "TEZ",
+        "en": "TEZ"
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "HIST 1120": {
+      "title": {
+        "tr": "ATATÜRK İLKELERİ VE İNKILAP TARİHİ I",
+        "en": "ATATÜRK'S PRINCIPLES AND HISTORY OF REVOLUTION I"
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "IE 4830": {
+      "title": {
+        "tr": "STAJ",
+        "en": "INTERNSHIP"
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "IE 4851": {
+      "title": {
+        "tr": "ENDÜSTRİYEL DENEYİM I",
+        "en": null
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "IE 5690": {
+      "title": {
+        "tr": "SEMİNER",
+        "en": null
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "IE 5699": {
+      "title": {
+        "tr": "TEZ",
+        "en": "TEZ"
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "ILET 5601": {
+      "title": {
+        "tr": "İLETİŞİM VE MEDYA ÇALIŞMALARINDA KURAM",
+        "en": null
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "ILET 5654": {
+      "title": {
+        "tr": "MARKA İLETİŞİMİ STRATEJİLERİ",
+        "en": null
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "ILET 5655": {
+      "title": {
+        "tr": "HALKLA İLİŞKİLERDE ELEŞTİREL YAKLAŞIMLAR",
+        "en": null
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "ILET 5675": {
+      "title": {
+        "tr": "DUYGULAR VE KİMLİKLER ARASI İLETİŞİM",
+        "en": null
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "INAR 4000": {
+      "title": {
+        "tr": "İÇ MIMARLIKTA MESLEKI DENEYIM (Co-Op)",
+        "en": null
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "ISLT 5641": {
+      "title": {
+        "tr": "ENDÜSTRİYEL PAZARLAMA YÖNETİMİ",
+        "en": null
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "ISLT 5660": {
+      "title": {
+        "tr": "YETERLİLİK",
+        "en": null
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "ISLT 5670": {
+      "title": {
+        "tr": "SEMİNER",
+        "en": null
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "ISLT 5680": {
+      "title": {
+        "tr": "BİLİMSEL DÜŞÜNME VE ARAŞTIRMA",
+        "en": null
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "ISLT 5699-1": {
+      "title": {
+        "tr": "TEZ",
+        "en": "TEZ"
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "KHDK 5630": {
+      "title": {
+        "tr": "DOKTORA YETERLİK",
+        "en": null
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "KHDK 5640": {
+      "title": {
+        "tr": "SEMİNER",
+        "en": null
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "KHDK 5650": {
+      "title": {
+        "tr": "TEZ",
+        "en": "TEZ"
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "KHDK 5651": {
+      "title": {
+        "tr": "ANAYASA HUKUKUNUN GÜNCEL SORUNLARI",
+        "en": null
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "KHDK 5664": {
+      "title": {
+        "tr": "ULUSLARARASI İHTİLAFLARIN HALLI",
+        "en": null
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "KHDK 5669": {
+      "title": {
+        "tr": "ÇOCUK YARGILAMASI",
+        "en": null
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "KHDK 5681": {
+      "title": {
+        "tr": "VERGİ HUKUKUNUN ANAYASAL TEMELLERİ",
+        "en": null
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "KHDK 5691": {
+      "title": {
+        "tr": "İDARİ USUL HUKUKU",
+        "en": null
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "LM 4050": {
+      "title": {
+        "tr": "SEKTÖR DENEYİMİ",
+        "en": null
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "LM 4055": {
+      "title": {
+        "tr": "CO-OP BİTİRME PROJESİ - I",
+        "en": null
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "MBBP 2113": {
+      "title": {
+        "tr": "NESNE YÖNELİMLİ PROGRAMLAMA",
+        "en": "OBJECT ORIENTED PROGRAMMING"
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "ME 4851": {
+      "title": {
+        "tr": "ENDÜSTRİYEL DENEYİM I",
+        "en": null
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "MNGT 5631": {
+      "title": {
+        "tr": "STRATEGIC ENTREPRENEURSHIP AND INNOVATION MANAGEMENT",
+        "en": "STRATEGIC ENTREPRENEURSHIP AND INNOVATION MANAGEMENT"
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "MNGT 5641": {
+      "title": {
+        "tr": "INDUSTRIAL MARKETING MANAGEMENT",
+        "en": "INDUSTRIAL MARKETING MANAGEMENT"
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "MNGT 5650": {
+      "title": {
+        "tr": "SEMİNER",
+        "en": null
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "MNGT 5660": {
+      "title": {
+        "tr": "PROFICIENCY",
+        "en": "PROFICIENCY"
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "MNGT 5670": {
+      "title": {
+        "tr": "TEZ",
+        "en": "TEZ"
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "MNGT 5680": {
+      "title": {
+        "tr": "SCIENTIFIC THINKING AND RESEARCH ETHICS",
+        "en": "SCIENTIFIC THINKING AND RESEARCH ETHICS"
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "MOTP 1113": {
+      "title": {
+        "tr": "OTEL İŞLETMECİLİĞİ",
+        "en": "HOTEL MANAGEMENT"
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "MOTP 1115": {
+      "title": {
+        "tr": "TURİZM COĞRAFYASI",
+        "en": "TOURISM GEOGRAPHY"
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "MOTP 1111": {
+      "title": {
+        "tr": "GENEL TURİZM",
+        "en": "INTRODUCTION TO TOURISM"
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "MOTP 2313": {
+      "title": {
+        "tr": "TUR OPERATÖRLÜĞÜ VE SEYAHAT ACENTECİLİĞİ",
+        "en": "TRAVEL AGENCIES AND TOUR OPERATORS"
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "MOTP 2314": {
+      "title": {
+        "tr": "TURİZM PAZARLAMASI",
+        "en": "TOURISM MARKETTING"
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "MOTP 2434": {
+      "title": {
+        "tr": "TURİZM MEVZUATI",
+        "en": "TOURISM LEGISLATION"
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "MRRP 1005": {
+      "title": {
+        "tr": "MIMARI SUNUM TEKNIKLERI I",
+        "en": "ARCHITECTURAL REPRESENTATION TECHNIQUES I"
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "MRRP 1201": {
+      "title": {
+        "tr": "GRAFİK İLETİŞİM I",
+        "en": "GRAPHIC COMMUNICATION I"
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "MRRP 1203": {
+      "title": {
+        "tr": "RÖLÖVE VE KORUMA İLKELERİ I",
+        "en": "BUILDING SURVEYING AND PRINCIPLES OF CONSERVATION I"
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "MRRP 2001": {
+      "title": {
+        "tr": "RESTORASYON PROJESI VE KORUMA YÖNTEMLERI I",
+        "en": "RESTORATION PROJECT AND CONSERVATION METHODS I"
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "MRRP 2033": {
+      "title": {
+        "tr": "YAPIM DETAYLARI",
+        "en": "YAPIM DETAYLARI"
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "MRRP 2203": {
+      "title": {
+        "tr": "GELENEKSEL YAPI SİSTEM MALZEMELERİ I",
+        "en": "TRADITINAL BULDING SYSTEMS AND MATERIALS I"
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "MTAP 2103": {
+      "title": {
+        "tr": "ANİMASYON TEKNİKLERİ I",
+        "en": "ANIMATION TECHNIQUES I"
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "MTAP 2211": {
+      "title": {
+        "tr": "ANİMASYON BİLGİ TEKNOLOJİSİ I",
+        "en": "ANİMASYON BİLGİ TEKNOLOJİSİ I"
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "OHDK 5617": {
+      "title": {
+        "tr": "TOPLU İŞ UYUŞMAZLIKLARI VE ÇÖZÜM YOLLARI",
+        "en": null
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "OHDK 5621": {
+      "title": {
+        "tr": "DENİZ HUKUKUNDA CEBRİ İCRA",
+        "en": null
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "OHDK 5625": {
+      "title": {
+        "tr": "KEFALET SÖZLEŞMESİ",
+        "en": null
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "OHDK 5627": {
+      "title": {
+        "tr": "SATIŞ SÖZLEŞMELERİ",
+        "en": null
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "OHDK 5630": {
+      "title": {
+        "tr": "DOKTORA YETERLİK",
+        "en": null
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "OHDK 5640": {
+      "title": {
+        "tr": "SEMİNER",
+        "en": null
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "OHDK 5650": {
+      "title": {
+        "tr": "TEZ",
+        "en": "TEZ"
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "SE 4851": {
+      "title": {
+        "tr": "ENDÜSTRİYEL DENEYİM I",
+        "en": null
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "SE 4852": {
+      "title": {
+        "tr": "ENDÜSTRİYEL DENEYİM II",
+        "en": null
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "TURK 1120": {
+      "title": {
+        "tr": "TÜRK DİLİ I",
+        "en": "TURKISH I"
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
+    },
+    "UFND 7020": {
+      "title": {
+        "tr": "SOSYAL SORUMLULUK",
+        "en": "SOSYAL SORUMLULUK"
+      },
+      "akts": null,
+      "obs": {
+        "tr": null,
+        "en": null
+      }
     }
   },
   "programs": [
@@ -59275,6 +60331,59 @@
         "MNGT 5580",
         "MNGT 5598",
         "SOFL 5500"
+      ]
+    },
+    {
+      "id": "doctorate-50-401179",
+      "degree": "doctorate",
+      "name": {
+        "tr": "BİLGİSAYAR MÜHENDİSLİĞİ İNGİLİZCE DOKTORA",
+        "en": "PhD in Computer Engineering (English)"
+      },
+      "faculty": {
+        "tr": "LİSANSÜSTÜ EĞİTİM ENSTİTÜSÜ",
+        "en": "GRADUATE SCHOOL"
+      },
+      "courses": [
+        "COMP 5501",
+        "COMP 5502",
+        "COMP 5504",
+        "COMP 5505",
+        "COMP 5518",
+        "COMP 5521",
+        "COMP 5522",
+        "COMP 5523",
+        "COMP 5525",
+        "COMP 5526",
+        "COMP 5529",
+        "COMP 5533",
+        "COMP 5534",
+        "COMP 5543",
+        "COMP 5551",
+        "COMP 5552",
+        "COMP 5554",
+        "COMP 5570",
+        "COMP 5585",
+        "COMP 5600",
+        "COMP 5602",
+        "COMP 5603",
+        "COMP 5638",
+        "COMP 5648",
+        "COMP 5658",
+        "COMP 5690",
+        "COMP 5691",
+        "COMP 5699",
+        "COMP 5699-2",
+        "COMP 5699-3",
+        "COMP 5699-4",
+        "COMP 5699-5",
+        "COMP 5699-6",
+        "MATH 5539",
+        "MATH 5540",
+        "MATH 5541",
+        "MATH 5542",
+        "MATH 5543",
+        "UFND 5500"
       ]
     }
   ]
