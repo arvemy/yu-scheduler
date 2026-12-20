@@ -13,6 +13,12 @@
 		/** What to say before any course is chosen. Left out, nothing is said. */
 		start?: string;
 	} = $props();
+
+	// The courses don't have to be there yet to say that none is chosen.
+	const unused = $derived(
+		planner.courses.length === 0 &&
+			(planner.status === 'ready' || (planner.status === 'loading' && !planner.expecting))
+	);
 </script>
 
 <!-- Why the week has no schedule, shown over it. -->
@@ -34,7 +40,7 @@
 			{/snippet}
 		</Notice>
 	</div>
-{:else if start && planner.status === 'ready' && planner.courses.length === 0}
+{:else if start && unused}
 	<div class="w-full max-w-100 max-md:ml-15 max-md:max-w-[298px]">
 		<Notice icon={BookOpen} title={t('planner.start.title')} message={start} />
 	</div>

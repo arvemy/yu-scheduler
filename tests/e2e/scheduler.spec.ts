@@ -177,3 +177,31 @@ test('keeps the size of the week while the classes load again', async ({ page })
 	const sizes = await page.evaluate(() => [...(window as unknown as { sizes: Set<number> }).sizes]);
 	expect(sizes).toEqual([15]);
 });
+
+test('says how to start before the courses have loaded, unless some are stored', async ({
+	page
+}) => {
+	const start = page.getByRole('heading', { name: 'Start with your courses' });
+	let release = () => {};
+	const hold = async () => {
+		const held = new Promise<void>((resolve) => (release = resolve));
+		await page.route('**/data/terms/2025-2026_fall.json', async (route) => {
+			await held;
+			await route.fallback();
+		});
+	};
+	await hold();
+	await page.goto('/');
+	await expect(page.getByText('Loading courses for Fall 2025–2026…').first()).toBeAttached();
+	await expect(start).toBeVisible();
+	release();
+	await addCourse(page, 'math', /MATH 101/);
+	await expect(classBlock(page, 'MATH 101')).toBeVisible();
+
+	await hold();
+	await page.reload();
+	await expect(page.getByText('Loading courses for Fall 2025–2026…').first()).toBeAttached();
+	await expect(start).toHaveCount(0);
+	release();
+	await expect(classBlock(page, 'MATH 101')).toBeVisible();
+});

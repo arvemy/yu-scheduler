@@ -86,6 +86,9 @@ export class Planner {
 	terms = $state.raw<string[]>([]);
 	term = $state<string | null>(null);
 
+	/** Courses may come with the term that is loading: stored ones, or a saved schedule's */
+	expecting = $state(true);
+
 	/** Sections by course code, for the courses offered this term */
 	sections = $state.raw<Record<string, Section[]>>({});
 	meta = $state.raw<Record<string, CourseMeta>>({});
@@ -149,6 +152,7 @@ export class Planner {
 		const load = this.#load;
 		this.#cancel();
 		this.term = term;
+		this.expecting = !term || opening !== null || !!loadTermSelection(term).selectedCourses?.length;
 		this.status = 'loading';
 		this.#selection = EMPTY;
 		this.#result = null;

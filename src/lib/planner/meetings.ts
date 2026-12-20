@@ -18,6 +18,17 @@ export interface Section {
 	meetings: Meeting[];
 }
 
+const sortKey = (code: string): string => code.replace(/\d+/g, (digits) => digits.padStart(6, '0'));
+
+/**
+ * Orders course codes and sections, with 2 before 10. Codes are plain ASCII, and the
+ * first `localeCompare` is slow on a phone, so it is left out while the page loads.
+ */
+export const compareCodes = (a: string, b: string): number => {
+	const [first, second] = [sortKey(a), sortKey(b)];
+	return first < second ? -1 : first > second ? 1 : 0;
+};
+
 /** Teaching hours are 50 minutes with a 10 minute break. */
 const BREAK_MINUTES = 10;
 
@@ -76,7 +87,7 @@ export const buildSections = (data: Record<string, SessionData[]>): Record<strin
 				sessions: own,
 				meetings: mergeMeetings(own)
 			}))
-			.sort((a, b) => a.id.localeCompare(b.id, 'en', { numeric: true }));
+			.sort((a, b) => compareCodes(a.id, b.id));
 	}
 	return result;
 };

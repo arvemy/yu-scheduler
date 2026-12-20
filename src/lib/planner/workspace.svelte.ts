@@ -21,6 +21,7 @@ import { issueCourses } from './diagnose.js';
 import { listLabel } from './labels.js';
 import {
 	ALL_ROWS,
+	compareCodes,
 	DAY_ROWS,
 	needsEvening,
 	needsWeekend,
@@ -79,7 +80,7 @@ export class Workspace {
 					)
 				};
 			})
-			.sort((a, b) => a.code.localeCompare(b.code, 'en', { numeric: true }))
+			.sort((a, b) => compareCodes(a.code, b.code))
 	);
 	/** The program's courses, or every course of the term */
 	courses = $derived.by(() => {

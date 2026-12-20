@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { SessionData } from '#lib/types/index.js';
 import {
+	compareCodes,
 	blockedAreas,
 	buildSections,
 	formatSection,
@@ -55,6 +56,16 @@ describe('grid positions', () => {
 		expect(meetingRows(meeting('Monday', 520, 690))).toEqual({ top: 0, span: 3 });
 		expect(meetingRows(meeting('Monday', 550, 600))).toEqual({ top: 0.5, span: 1 });
 		expect(meetingRows(meeting('Monday', 510, 560)).top).toBe(0);
+	});
+
+	it('orders codes and sections by their numbers', () => {
+		expect(['10', '2', '1', '02'].sort(compareCodes)).toEqual(['1', '2', '02', '10']);
+		expect(['SE 1101', 'MATH 1000', 'MATH 101', 'SE 99'].sort(compareCodes)).toEqual([
+			'MATH 101',
+			'MATH 1000',
+			'SE 99',
+			'SE 1101'
+		]);
 	});
 
 	it('knows which meetings need the evening rows or the weekend', () => {
