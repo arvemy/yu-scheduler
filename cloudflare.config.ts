@@ -6,7 +6,7 @@ export default defineConfig({
 		compatibilityDate: '2025-11-01',
 		compatibilityFlags: ['nodejs_compat'],
 		workersDev: false,
-		previewUrls: false,
+		previewUrls: true,
 		env: {
 			ASSETS: bindings.assets()
 		},
