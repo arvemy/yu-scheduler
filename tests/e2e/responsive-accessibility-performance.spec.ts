@@ -55,3 +55,15 @@ test('home route meets a local preview performance smoke budget', async ({ page 
 	expect(metrics.resourceCount).toBeLessThan(100);
 	expect(metrics.scriptBytes).toBeLessThan(2_500_000);
 });
+
+test('Turkish needs only the small font files', async ({ page }) => {
+	await page.addInitScript(() => localStorage.setItem('yuScheduler:locale', 'tr'));
+	const fonts = new Set<string>();
+	page.on('request', (request) => {
+		if (request.resourceType() === 'font') fonts.add(new URL(request.url()).pathname);
+	});
+	await page.goto('/');
+	await expect(page.getByRole('heading', { name: 'Derslerim' })).toBeVisible();
+	await page.waitForLoadState('networkidle');
+	expect([...fonts].sort()).toEqual(['/fonts/inter-latin.woff2', '/fonts/inter-turkish.woff2']);
+});
