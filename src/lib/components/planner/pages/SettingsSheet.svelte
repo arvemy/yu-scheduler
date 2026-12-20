@@ -17,6 +17,14 @@
 	} = $props();
 
 	const uid = $props.id();
+
+	/** A course that needs the evenings or the weekend keeps them on. */
+	const keptOn = $derived({
+		evenings:
+			workspace.eveningCourse && t('planner.grid.eveningsFor', { course: workspace.eveningCourse }),
+		weekends:
+			workspace.weekendCourse && t('planner.grid.weekendFor', { course: workspace.weekendCourse })
+	});
 	const label = 'text-[1rem] leading-[1.375rem] font-[580] tracking-snug';
 </script>
 
@@ -25,15 +33,22 @@
 		<div class="flex min-h-touch items-center gap-4">
 			<div class="flex flex-1 flex-col gap-0.5">
 				<label for={`${uid}-${setting}`} class={label}>{t(`planner.grid.${setting}`)}</label>
-				<p id={`${uid}-${setting}-detail`} class="text-base font-regular text-ink-muted">
-					{t(`planner.settings.${setting}`)}
+				<p
+					id={`${uid}-${setting}-detail`}
+					class={['text-base', keptOn[setting] ? 'text-primary' : 'font-regular text-ink-muted']}
+				>
+					{keptOn[setting] ?? t(`planner.settings.${setting}`)}
 				</p>
 			</div>
 			<Switch
 				size="lg"
 				id={`${uid}-${setting}`}
 				aria-describedby={`${uid}-${setting}-detail`}
-				bind:checked={workspace[setting]}
+				disabled={keptOn[setting] !== null}
+				bind:checked={
+					() => keptOn[setting] !== null || workspace[setting],
+					(checked) => (workspace[setting] = checked)
+				}
 			/>
 		</div>
 	{/each}

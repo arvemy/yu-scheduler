@@ -16,6 +16,7 @@ import { devWarn } from '#lib/utils/logger.js';
 import { normalizeForSearch } from '#lib/utils/search.js';
 import { translateTerm } from '#lib/utils/term.js';
 import { groupCourses, type CourseInfo } from './catalogue.js';
+import { issueCourses } from './diagnose.js';
 import { listLabel } from './labels.js';
 import {
 	ALL_ROWS,
@@ -97,13 +98,6 @@ export class Workspace {
 	weekends = $state(false);
 
 	classes = $derived.by(() => weekClasses(this.planner.schedule, this.planner.meta, i18n.locale));
-	eveningCourse = $derived(
-		this.classes.find(({ meeting }) => needsEvening(meeting))?.course ?? null
-	);
-	weekendCourse = $derived(
-		this.classes.find(({ meeting }) => needsWeekend(meeting))?.course ?? null
-	);
-
 	/** The hours behind the current problem, pointed out on the week */
 	marked = $derived.by<Meeting[]>(() => {
 		const { issue } = this.planner;
@@ -115,14 +109,17 @@ export class Workspace {
 			return { day, start, end, rooms: [] };
 		});
 	});
-	rows = $derived(
-		this.evenings || this.eveningCourse || this.marked.some(needsEvening) ? ALL_ROWS : DAY_ROWS
-	);
-	days = $derived(
-		this.weekends || this.weekendCourse || this.marked.some(needsWeekend)
-			? DAYS_OF_WEEK.length
-			: WEEKDAYS
-	);
+	/** The course that keeps the evening rows open, whether they were asked for or not */
+	eveningCourse = $derived.by(() => this.#courseNeeding(needsEvening));
+	weekendCourse = $derived.by(() => this.#courseNeeding(needsWeekend));
+	rows = $derived(this.evenings || this.eveningCourse ? ALL_ROWS : DAY_ROWS);
+	days = $derived(this.weekends || this.weekendCourse ? DAYS_OF_WEEK.length : WEEKDAYS);
+
+	#courseNeeding(needs: (meeting: Meeting) => boolean): string | null {
+		const drawn = this.classes.find(({ meeting }) => needs(meeting));
+		if (drawn) return drawn.course;
+		return this.marked.some(needs) ? (issueCourses(this.planner.issue)[0] ?? null) : null;
+	}
 
 	// Saved schedules live in localStorage, so they are read again after each change.
 

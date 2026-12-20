@@ -189,6 +189,56 @@ test.describe('on a phone', () => {
 		await expect(button(page, 'Ders ekle')).toBeVisible();
 	});
 
+	test('says which course keeps the evenings and the weekend on', async ({ page }) => {
+		const at = (Day: string, start: string, end: string) => [
+			{ Day, 'Start Time': start, 'End Time': end, Section: '1', Classroom: null }
+		];
+		await page.route('**/data/terms/2025-2026_fall.json', (route) =>
+			route.fulfill({
+				json: {
+					'ABT 101': at('Monday', '18:40', '21:30'),
+					'ABT 102': at('Saturday', '09:40', '10:30')
+				}
+			})
+		);
+		await page.goto('/');
+		const evenings = page.getByRole('switch', { name: 'Show evenings' });
+		const weekends = page.getByRole('switch', { name: 'Show weekends' });
+		await button(page, 'Settings').click();
+		await expect(evenings).toBeEnabled();
+		await expect(evenings).not.toBeChecked();
+		await button(page, 'Done').click();
+
+		await button(page, 'Add courses').click();
+		await button(page, 'Search by course code or name').click();
+		await page.getByRole('searchbox').fill('ABT');
+		await button(page, /^ABT 101/).click();
+		await button(page, /^ABT 102/).click();
+		await button(page, 'Done · 2 selected').click();
+		await button(page, 'View 1 schedule').click();
+		await button(page, 'Settings').click();
+		for (const [control, reason] of [
+			[evenings, 'Evenings shown for ABT 101'],
+			[weekends, 'Weekend shown for ABT 102']
+		] as const) {
+			await expect(control).toBeChecked();
+			await expect(control).toBeDisabled();
+			await expect(control).toHaveAccessibleDescription(reason);
+		}
+		await button(page, 'Done').click();
+
+		// Without a schedule, the hours that are in the way keep them on.
+		await button(page, 'Block time').click();
+		await button(page, 'Block all day').click();
+		await button(page, 'Apply changes').click();
+		await expect(heading(page, 'No schedule fits these hours')).toBeVisible();
+		await button(page, 'Settings').click();
+		await expect(evenings).toBeDisabled();
+		await expect(evenings).toHaveAccessibleDescription('Evenings shown for ABT 101');
+		await expect(weekends).toBeEnabled();
+		await expect(weekends).not.toBeChecked();
+	});
+
 	test('has no detectable axe violations', async ({ page }) => {
 		test.slow();
 		await page.goto('/');
