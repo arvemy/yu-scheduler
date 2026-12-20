@@ -3,7 +3,8 @@
 /*
  * Self-hosted Inter (variable, weights 100–900) with font-display: optional to
  * prevent CLS. Latin + Latin Extended subsets cover English and Turkish.
- * Files sourced from @fontsource-variable/inter.
+ * Files sourced from @fontsource-variable/inter. The Turkish letters of Latin
+ * Extended have a small file of their own, so that it can be preloaded.
  */
 @font-face {
 	font-family: 'Inter Variable';
@@ -21,11 +22,20 @@
 	font-style: normal;
 	font-weight: 100 900;
 	font-display: optional;
+	src: url('/fonts/inter-turkish.woff2') format('woff2');
+	unicode-range: U+011E-011F, U+0130, U+015E-015F;
+}
+
+@font-face {
+	font-family: 'Inter Variable';
+	font-style: normal;
+	font-weight: 100 900;
+	font-display: optional;
 	src: url('/fonts/inter-latin-ext.woff2') format('woff2');
 	unicode-range:
-		U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
-		U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
-		U+A720-A7FF;
+		U+0100-011D, U+0120-012F, U+0131-015D, U+0160-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7,
+		U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+		U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 /* Fallback with size-adjust metrics tuned for Inter to minimize CLS. */

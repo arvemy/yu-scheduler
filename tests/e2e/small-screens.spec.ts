@@ -1,6 +1,5 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { classBlock, mockCourseApi, seedBrowserState } from './helpers';
+import { axe, classBlock, mockCourseApi, seedBrowserState } from './helpers';
 
 const button = (page: Page, name: string | RegExp) =>
 	page.getByRole('button', { name, exact: true });
@@ -79,6 +78,22 @@ test.describe('on a phone', () => {
 		expect(new Set(blocked.map(({ day }) => day))).toEqual(new Set(['Tuesday']));
 	});
 
+	test('never hides evenings that are blocked while hours are chosen', async ({ page }) => {
+		await page.goto('/');
+		await button(page, 'Block time').click();
+		await expect(slot(page, 'Monday 17:40')).toBeVisible();
+		await expect(slot(page, 'Monday 18:40')).toHaveCount(0);
+		await button(page, 'Block all day').click();
+		await expect(slot(page, 'Monday 18:40')).toHaveAttribute('aria-pressed', 'true');
+		await slot(page, 'Monday 08:40').click();
+		await button(page, 'Apply changes').click();
+
+		await button(page, 'Block time').click();
+		await expect(slot(page, 'Monday 18:40')).toHaveAttribute('aria-pressed', 'true');
+		await button(page, 'Clear day').click();
+		await expect(slot(page, 'Monday 18:40')).toHaveAttribute('aria-pressed', 'false');
+	});
+
 	test('blocks a range by dragging a finger', async ({ page, context }) => {
 		await page.goto('/');
 		await button(page, 'Block time').click();
@@ -112,6 +127,7 @@ test.describe('on a phone', () => {
 
 		await button(page, 'My courses · 2').click();
 		await expect(button(page, 'No schedule to view')).toBeDisabled();
+		await expect(button(page, 'Search by course code or name')).toBeEnabled();
 		await button(page, 'Unblock these hours').click();
 		await button(page, 'View 1 schedule').click();
 		await expect(classBlock(page, 'MATH 101', 'Section 01')).toBeVisible();
@@ -187,6 +203,9 @@ test.describe('on a phone', () => {
 		await button(page, 'Bitti').click();
 		await expect(button(page, /^Cumartesi/)).toBeVisible();
 		await expect(button(page, 'Ders ekle')).toBeVisible();
+		// The week is remembered. The language is too, but these tests set it each time.
+		await page.reload();
+		await expect(button(page, /^Saturday/)).toBeVisible();
 	});
 
 	test('says which course keeps the evenings and the weekend on', async ({ page }) => {
@@ -245,7 +264,7 @@ test.describe('on a phone', () => {
 		const check = async () => {
 			// Colours are only right once a sheet has come up.
 			await page.waitForTimeout(400);
-			const { violations } = await new AxeBuilder({ page }).analyze();
+			const { violations } = await axe(page).analyze();
 			expect(violations).toEqual([]);
 		};
 		await check();
@@ -288,7 +307,7 @@ test.describe('on a tablet', () => {
 		await expect(slot(page, 'Friday 17:40')).toHaveAttribute('aria-pressed', 'true');
 		await expect(slot(page, 'Thursday 08:40')).toHaveAttribute('aria-pressed', 'true');
 
-		const { violations } = await new AxeBuilder({ page }).analyze();
+		const { violations } = await axe(page).analyze();
 		expect(violations).toEqual([]);
 	});
 });

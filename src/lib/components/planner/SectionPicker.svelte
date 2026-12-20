@@ -47,7 +47,7 @@
 	const name = $derived(
 		t('planner.list.chooseSection', {
 			course,
-			section: choice ? sectionLabel(choice) : t('planner.list.anySection')
+			section: choice ? sectionLabel(choice) : t('planner.list.anyChosen')
 		})
 	);
 	const options = $derived.by(() => {

@@ -142,3 +142,38 @@ test('keeps the selection when the window becomes narrow', async ({ page }) => {
 	await page.getByRole('button', { name: 'My courses · 1' }).click();
 	await expect(page.getByRole('button', { name: 'Remove MATH 101' })).toBeVisible();
 });
+
+test('keeps the size of the week while the classes load again', async ({ page }) => {
+	await page.route('**/data/terms/2025-2026_fall.json', (route) =>
+		route.fulfill({
+			json: {
+				'ABT 101': [
+					{
+						Day: 'Monday',
+						'Start Time': '18:40',
+						'End Time': '21:30',
+						Section: '1',
+						Classroom: null
+					}
+				]
+			}
+		})
+	);
+	await page.goto('/');
+	await addCourse(page, 'ABT', /ABT 101/);
+	await expect(classBlock(page, 'ABT 101')).toBeVisible();
+
+	// Every size the week has from the first time it is drawn.
+	await page.addInitScript(() => {
+		const sizes = new Set<number>();
+		Object.assign(window, { sizes });
+		new MutationObserver(() => {
+			const rows = document.querySelectorAll('[role="grid"] [role="rowheader"]').length;
+			if (rows > 0) sizes.add(rows);
+		}).observe(document, { childList: true, subtree: true });
+	});
+	await page.reload();
+	await expect(classBlock(page, 'ABT 101')).toBeVisible();
+	const sizes = await page.evaluate(() => [...(window as unknown as { sizes: Set<number> }).sizes]);
+	expect(sizes).toEqual([15]);
+});

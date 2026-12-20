@@ -76,6 +76,7 @@ export const en = {
 			reorder: 'Reorder {{course}}',
 			remove: 'Remove {{course}}',
 			any: 'Any',
+			anyChosen: 'Any section',
 			chooseSection: '{{course}}: {{section}}. Choose a section',
 			sections_one: '{{course}} · 1 section',
 			sections_other: '{{course}} · {{count}} sections',

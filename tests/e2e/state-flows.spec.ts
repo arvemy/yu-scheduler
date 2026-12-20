@@ -1,6 +1,5 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { addCourse, classBlock, mockCourseApi, seedBrowserState } from './helpers';
+import { axe, addCourse, classBlock, mockCourseApi, seedBrowserState } from './helpers';
 
 const session = (day: string, start: string, end: string, classroom: string) => ({
 	Day: day,
@@ -297,7 +296,7 @@ test('the dialogs have no detectable axe violations', async ({ page }) => {
 	const check = async () => {
 		// Colours are only right once the dialog has faded in.
 		await page.waitForTimeout(400);
-		const { violations } = await new AxeBuilder({ page }).include('.modal').analyze();
+		const { violations } = await axe(page).include('.modal').analyze();
 		expect(violations).toEqual([]);
 	};
 

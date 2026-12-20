@@ -11,6 +11,7 @@ import {
 	renameSavedSchedule,
 	restoreSavedSchedules
 } from '#lib/storage/savedSchedules.js';
+import { loadWeek, storeWeek } from '#lib/storage/week.js';
 import type { SavedSchedule } from '#lib/types/index.js';
 import { devWarn } from '#lib/utils/logger.js';
 import { normalizeForSearch } from '#lib/utils/search.js';
@@ -46,6 +47,14 @@ export class Workspace {
 
 	constructor(planner: Planner) {
 		this.planner = planner;
+		$effect(() => {
+			if (!this.#settled) return;
+			this.#needed = { evenings: !!this.eveningCourse, weekends: !!this.weekendCourse };
+			storeWeek({
+				shown: { evenings: this.evenings, weekends: this.weekends },
+				needed: this.#needed
+			});
+		});
 	}
 
 	// Courses to choose from
@@ -94,8 +103,19 @@ export class Workspace {
 
 	// The week. Evenings and weekends show when a class needs them, or when asked for.
 
-	evenings = $state(false);
-	weekends = $state(false);
+	// Both are remembered.
+
+	#stored = loadWeek();
+	evenings = $state(this.#stored.shown.evenings);
+	weekends = $state(this.#stored.shown.weekends);
+
+	/** It is known what the classes need. Until then the week keeps its last size. */
+	#settled = $derived.by(
+		() =>
+			this.planner.status === 'ready' && (!this.planner.updating || this.planner.schedule !== null)
+	);
+	/** What the classes needed when that was last known */
+	#needed = this.#stored.needed;
 
 	classes = $derived.by(() => weekClasses(this.planner.schedule, this.planner.meta, i18n.locale));
 	/** The hours behind the current problem, pointed out on the week */
@@ -112,8 +132,16 @@ export class Workspace {
 	/** The course that keeps the evening rows open, whether they were asked for or not */
 	eveningCourse = $derived.by(() => this.#courseNeeding(needsEvening));
 	weekendCourse = $derived.by(() => this.#courseNeeding(needsWeekend));
-	rows = $derived(this.evenings || this.eveningCourse ? ALL_ROWS : DAY_ROWS);
-	days = $derived(this.weekends || this.weekendCourse ? DAYS_OF_WEEK.length : WEEKDAYS);
+	rows = $derived(
+		this.evenings || this.eveningCourse || (!this.#settled && this.#needed.evenings)
+			? ALL_ROWS
+			: DAY_ROWS
+	);
+	days = $derived(
+		this.weekends || this.weekendCourse || (!this.#settled && this.#needed.weekends)
+			? DAYS_OF_WEEK.length
+			: WEEKDAYS
+	);
 
 	#courseNeeding(needs: (meeting: Meeting) => boolean): string | null {
 		const drawn = this.classes.find(({ meeting }) => needs(meeting));

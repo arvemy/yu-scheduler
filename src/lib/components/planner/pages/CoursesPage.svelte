@@ -43,29 +43,28 @@
 	<div class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 pt-1 pb-4">
 		{#if planner.issue}
 			<IssueNotice {planner} issue={planner.issue} />
-		{:else}
-			<div class="flex shrink-0 flex-col gap-2.5">
-				<button
-					type="button"
-					class={field}
-					disabled={!ready || planner.programs.length === 0}
-					aria-label={t('planner.program.label', {
-						program: workspace.programName || t('planner.program.all')
-					})}
-					onclick={onOpenPrograms}
-				>
-					<GraduationCap size={18} class="shrink-0 text-ink-muted" aria-hidden="true" />
-					<span class="min-w-0 flex-1 truncate font-medium">
-						{workspace.programName || t('planner.program.all')}
-					</span>
-					<ChevronDown size={16} class="shrink-0 text-ink-muted" aria-hidden="true" />
-				</button>
-				<button type="button" class={field} disabled={!ready} onclick={() => onSearch()}>
-					<Search size={18} class="shrink-0 text-ink-muted" aria-hidden="true" />
-					<span class="truncate font-regular text-ink-muted">{t('planner.search.label')}</span>
-				</button>
-			</div>
 		{/if}
+		<div class="flex shrink-0 flex-col gap-2.5">
+			<button
+				type="button"
+				class={field}
+				disabled={!ready || planner.programs.length === 0}
+				aria-label={t('planner.program.label', {
+					program: workspace.programName || t('planner.program.all')
+				})}
+				onclick={onOpenPrograms}
+			>
+				<GraduationCap size={18} class="shrink-0 text-ink-muted" aria-hidden="true" />
+				<span class="min-w-0 flex-1 truncate font-medium">
+					{workspace.programName || t('planner.program.all')}
+				</span>
+				<ChevronDown size={16} class="shrink-0 text-ink-muted" aria-hidden="true" />
+			</button>
+			<button type="button" class={field} disabled={!ready} onclick={() => onSearch()}>
+				<Search size={18} class="shrink-0 text-ink-muted" aria-hidden="true" />
+				<span class="truncate font-regular text-ink-muted">{t('planner.search.label')}</span>
+			</button>
+		</div>
 
 		{#if planner.status === 'loading'}
 			<Skeleton rows={6} label={t('planner.loading', { term: workspace.termName })} />

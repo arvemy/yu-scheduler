@@ -1,6 +1,5 @@
 import { expect, test } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
-import { addCourse, classBlock, mockCourseApi, seedBrowserState } from './helpers';
+import { axe, addCourse, classBlock, mockCourseApi, seedBrowserState } from './helpers';
 
 test.beforeEach(async ({ page }) => {
 	await seedBrowserState(page);
@@ -14,8 +13,18 @@ test('desktop planner has no detectable axe violations', async ({ page }) => {
 	await addCourse(page, 'phys', /PHYS 101/);
 	await expect(classBlock(page, 'PHYS 101')).toBeVisible();
 
-	const { violations } = await new AxeBuilder({ page }).include('main').analyze();
-	expect(violations).toEqual([]);
+	const check = async () => {
+		const { violations } = await axe(page).analyze();
+		expect(violations).toEqual([]);
+	};
+	await check();
+
+	// Names and the text they go with are translated apart from each other.
+	await page.addInitScript(() => localStorage.setItem('yuScheduler:locale', 'tr'));
+	await page.reload();
+	await expect(page.getByRole('heading', { name: 'Derslerim' })).toBeVisible();
+	await expect(classBlock(page, 'PHYS 101', 'Ş01')).toBeVisible();
+	await check();
 });
 
 test('home route meets a local preview performance smoke budget', async ({ page }) => {

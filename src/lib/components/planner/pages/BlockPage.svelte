@@ -2,7 +2,7 @@
 	import { onDestroy, untrack } from 'svelte';
 	import { toast } from 'svelte-sonner';
 	import { t } from '#lib/i18n/index.js';
-	import { slotKey } from '#lib/planner/meetings.js';
+	import { ALL_ROWS, DAY_ROWS, slotKey } from '#lib/planner/meetings.js';
 	import type { Workspace } from '#lib/planner/workspace.svelte.js';
 	import { DAYS_OF_WEEK, TIME_SLOTS } from '#lib/scheduler/constants.js';
 	import type { BlockedHour } from '#lib/types/index.js';
@@ -30,10 +30,17 @@
 	const term = untrack(() => planner.term);
 	let draft = $state.raw<BlockedHour[]>(before);
 
+	// Blocked evenings are never left out of sight here. Once shown they stay, so
+	// that the rows don't move while hours are being freed.
+	const hasEvening = (slots: readonly BlockedHour[]) =>
+		slots.some(({ slot }) => TIME_SLOTS.indexOf(slot) >= DAY_ROWS);
+	let evenings = $state(hasEvening(before));
+
 	const block = (slots: BlockedHour[], blocked: boolean) => {
 		const changed = new Set(slots.map(slotKey));
 		const rest = draft.filter((slot) => !changed.has(slotKey(slot)));
 		draft = blocked ? [...rest, ...slots] : rest;
+		evenings ||= hasEvening(draft);
 	};
 
 	/** The hours the two day buttons are about: one day, or the week on a tablet */
@@ -85,7 +92,7 @@
 			dense={week}
 			from={week ? 0 : day}
 			days={week ? workspace.days : 1}
-			rows={workspace.rows}
+			rows={evenings ? ALL_ROWS : workspace.rows}
 			onBlock={block}
 		/>
 	</div>

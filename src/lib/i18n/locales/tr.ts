@@ -76,6 +76,7 @@ export const tr = {
 			reorder: '{{course}} dersini taşı',
 			remove: '{{course}} dersini kaldır',
 			any: 'Tümü',
+			anyChosen: 'Tümü',
 			chooseSection: '{{course}}: {{section}}. Şube seçin',
 			sections_one: '{{course}} · 1 şube',
 			sections_other: '{{course}} · {{count}} şube',

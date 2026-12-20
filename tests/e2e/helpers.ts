@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 
 export const seedBrowserState = async (page: Page) => {
@@ -60,3 +61,9 @@ export const addCourse = async (page: Page, query: string, course: RegExp) => {
 /** The block of a course on the week. */
 export const classBlock = (page: Page, course: string, section = 'S01') =>
 	page.getByRole('button', { name: new RegExp(`^${course}.* ${section}`) });
+
+/** Axe, with the check Lighthouse adds: a control's name contains the text it shows. */
+export const axe = (page: Page) =>
+	new AxeBuilder({ page }).options({
+		rules: { 'label-content-name-mismatch': { enabled: true } }
+	});
